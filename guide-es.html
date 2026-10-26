@@ -3103,6 +3103,31 @@
     .cn-next:hover{ background: var(--cn-hover); }
   }
 
+  /* Großer „Als Nächstes“-Knopf am Ende jedes Kapitels. Dunkel, damit er sich
+     von den weißen Antwortkarten der Quizfragen darüber abhebt. */
+  .cn-endnext{ display: flex; justify-content: center; margin-top: 56px; }
+  .cn-endnext .cn-next{
+    width: min(560px, 100%); margin: 0; gap: 14px;
+    padding: 14px 14px 14px 12px; border-radius: 22px;
+    background: var(--jet); color: var(--paper); border-color: var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .cn-endnext .cn-badge{ width: 46px; height: 46px; font-size: 18px; border-color: var(--paper); }
+  .cn-endnext .cn-next-k{ color: var(--gold); }
+  .cn-endnext .cn-next-t{ font-size: 18px; color: var(--paper); }
+  .cn-endnext .cn-next-go{
+    width: 44px; height: 44px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--gold); color: var(--ink); border: 2px solid var(--ink);
+    font-size: 22px; transition: transform .15s ease;
+  }
+  .cn-endnext .cn-next:focus-visible{ outline: 3px solid var(--ink); outline-offset: 4px; box-shadow: 5px 5px 0 var(--ink), 0 0 0 3px var(--paper); }
+  @media (hover: hover){
+    .cn-endnext .cn-next:hover{ background: #3A424B; }
+    .cn-endnext .cn-next:hover .cn-next-go{ transform: translateX(4px); }
+  }
+  @media (max-width: 760px){ .cn-endnext{ margin-top: 40px; } .cn-endnext .cn-next-t{ font-size: 17px; } }
+
   /* ---- Schreibtisch: Kopf in einer Zeile, damit die ganze Liste ohne Scrollen passt ---- */
   @media (min-width: 761px){
     .cn-top{ display: flex; align-items: center; gap: 18px; padding: 16px 20px 12px; }
@@ -8022,8 +8047,19 @@
   var ordered = all.slice().sort(function(a, b){
     return a.sec.compareDocumentPosition(b.sec) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
   });
-  /* Weg durchs Buch für „Als Nächstes“: die Kapitel, danach die Schlussprüfung. */
-  var path = chapters.concat(extras.filter(function(x){ return x.id === "guide-final-quiz"; }));
+  /* Weg durchs Buch für „Als Nächstes“, in Lesereihenfolge: Kapitel 1 bis 5,
+     die Galerie, Kapitel 6 bis 15, dann die Schlussprüfung. Das Glossar ist
+     zum Nachschlagen da und steht nicht auf dem Weg. */
+  var trail = ordered.filter(function(x){ return !x.extra || x.id === "guide-gallery" || x.id === "guide-final-quiz"; });
+  function nextOf(c){
+    if(!c) return trail[0];
+    var k = trail.indexOf(c);
+    return k >= 0 ? trail[k + 1] || null : null;
+  }
+  /* Vor der Schlussprüfung steht der Abschied („KI ist ein Werkzeug …“):
+     der Sprung landet dort, damit er nicht übersprungen wird. */
+  var farewell = document.getElementById("guide-farewell");
+  function hrefOf(c){ return "#" + (c.id === "guide-final-quiz" && farewell ? "guide-farewell" : c.id); }
   function short(n){ return n.replace(/^0/, ""); }
   function paint(el, c){ el.style.setProperty("--cn-c", c.color); el.style.setProperty("--cn-fg", c.fg); el.classList.toggle("is-gold", c.color === GOLD); }
 
@@ -8119,17 +8155,17 @@
     });
   }
 
+  function fillNext(el, nx, kicker){
+    el.href = hrefOf(nx);
+    var b = el.querySelector(".cn-badge"); b.textContent = nx.num; paint(b, nx);
+    el.querySelector(".cn-next-k").textContent = kicker;
+    el.querySelector(".cn-next-t").textContent = nx.title;
+    el.setAttribute("data-to", nx.id);
+  }
   function renderNext(){
-    var k = current ? path.indexOf(current) : -1;
-    var nx = current ? (k >= 0 ? path[k + 1] : null) : path[0];
-    if(current && current.id === "guide-gallery") nx = chapters[5] || null;   /* die Galerie steht vor Kapitel 6 */
-    if(!nx){ nextEl.hidden = true; return; }
-    nextEl.hidden = false;
-    nextEl.href = "#" + nx.id;
-    var b = nextEl.querySelector(".cn-badge"); b.textContent = nx.num; paint(b, nx);
-    nextEl.querySelector(".cn-next-k").textContent = current ? T.next : T.start;
-    nextEl.querySelector(".cn-next-t").textContent = nx.title;
-    nextEl.target_ = nx;
+    var nx = nextOf(current);
+    nextEl.hidden = !nx;
+    if(nx) fillNext(nextEl, nx, current ? T.next : T.start);
   }
 
   function setCurrent(c){
@@ -8168,6 +8204,29 @@
   window.addEventListener("resize", function(){ update(); if(!panel.hidden) place(); });
   renderSeen();
   update();
+
+  /* ---- Am Ende jedes Kapitels: ein großer Knopf zum nächsten ---- */
+  var NEXT_HTML = '<span class="cn-badge" aria-hidden="true"></span><span class="cn-next-txt"><span class="cn-next-k"></span><span class="cn-next-t"></span></span><span class="cn-next-go" aria-hidden="true">→</span>';
+  function focusHead(c){
+    if(!c || !c.head) return;
+    setTimeout(function(){
+      if(!c.head.hasAttribute("tabindex")) c.head.setAttribute("tabindex", "-1");
+      try { c.head.focus({ preventScroll: true }); } catch(err){}
+    }, 60);
+  }
+  trail.forEach(function(c){
+    var nx = nextOf(c);
+    if(!nx) return;
+    var box = document.createElement("div");
+    box.className = "wrap cn-endnext";
+    var a = document.createElement("a");
+    a.className = "cn-next cn-next-page";
+    a.innerHTML = NEXT_HTML;
+    fillNext(a, nx, T.next);
+    a.addEventListener("click", function(){ focusHead(nx); });
+    box.appendChild(a);
+    c.sec.appendChild(box);
+  });
 
   /* ---- Öffnen und schließen ---- */
   var sheet = window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-height: 500px)");
@@ -8234,7 +8293,7 @@
   panel.addEventListener("click", function(e){
     var a = e.target.closest && e.target.closest("a.cn-item, a.cn-next");
     if(!a) return;
-    var id = a.getAttribute("href").slice(1);
+    var id = a.getAttribute("data-to") || a.getAttribute("href").slice(1);
     var c = all.filter(function(x){ return x.id === id; })[0];
     close(false);
     /* Nach dem Sprung landet der Fokus auf der Kapitelüberschrift. */

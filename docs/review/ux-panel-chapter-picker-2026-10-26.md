@@ -30,7 +30,7 @@
 
 ## Decisions for Jan
 - **Short menu titles.** Some page titles are long for a menu (EN chapter 1, DE chapter 15) and "Show Us Your AI!" does not say "gallery". Short menu labels per language would fix it but need copy in six languages. Not done.
-- **A "Next chapter" button at the end of every chapter.** The panel now has "Up next"; a button in the page itself would help kids who never open the menu. Not done.
+- **A "Next chapter" button at the end of every chapter.** Done the same day after Jan's go-ahead (see below).
 - **Sticker trail instead of the progress bar** (15 small badges that fill in), and **"Keep going"** on a return visit. Ideas, not done.
 
 ## Checked and dropped
@@ -39,3 +39,6 @@
 
 ## Not tested
 Real iOS and Android devices, screen readers (only the markup was checked), tablet widths 768 to 1024 beyond the layout check, the no-JavaScript fallback.
+
+## Follow-up, same day: "Up next" at the end of every chapter
+Jan approved the panel's next-step idea. Every chapter, and the gallery, now ends with a large dark "Up next" button to whatever follows in reading order: 1 to 5, the gallery, 6 to 15, then the final challenge (the jump lands on the farewell bubble just above it so it is not skipped). The menu's "Up next" row follows the same order. The button is dark (jet, gold arrow) so it cannot be mistaken for the white quiz answer cards above it. Focus moves to the next chapter's heading. No new text: it reuses "Up next" and the page's own titles. Checked in all six languages at 320, 375, 812 landscape, 1024 and 1280: 16 buttons per page, none wider than the screen, all at least 56 px tall, menu checks still 30 of 30.
