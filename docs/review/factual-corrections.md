@@ -141,6 +141,15 @@ for sure". Separately, "Your brain has about 100 trillion connections, so we're 
 fast" compares two things that aren't comparable, and contradicts chapters 5 and 11, which
 tell children an AI is not a brain. Suggest cutting the last clause.
 
+> **Done on the website, 26 Oct 2026 (all six languages).** Jan found "GPT-4" outdated. The
+> question now asks about "today's biggest AIs", the right answer is "More than a trillion",
+> and the answer reads: "More than a TRILLION! That's over 1,000,000,000,000 little dials. One
+> big AI whose makers shared the number has about 1.6 trillion. Others, like the company behind
+> ChatGPT, keep their number a secret!" The brain comparison is gone. Source for 1.6 trillion:
+> DeepSeek V4 Pro, open weights, 1.6T total / 49B active parameters, released April 2026
+> (Artificial Analysis, 24 Apr 2026). OpenAI, Google and Anthropic do not publish parameter
+> counts. **The book's "Fun fact!" box still says GPT-4 / 1.8 trillion.**
+
 **AI's electricity use (chapter 7).** "AI uses as much electricity in one year as some small
 countries" is about data centres generally, not AI. The "700,000 km of driving" CO₂ figure
 rests on a single 2019 study of one model and has been widely superseded. Suggest a dated,
