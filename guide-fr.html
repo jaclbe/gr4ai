@@ -21,7 +21,9 @@
 <link rel="alternate" hreflang="pt" href="https://gr4ai.org/guide-pt.html" />
 <link rel="alternate" hreflang="x-default" href="https://gr4ai.org/" />
 
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,10 +119,9 @@
     color: inherit;
   }
   .brand .dot{
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--yellow);
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    /* Das Gesicht der KI-Wolke, dasselbe Bild wie das Tab-Symbol */
+    width: 34px; height: 34px; flex: none;
+    background: url("assets/favicon-192.png") center / contain no-repeat;
   }
   .menu{ display:flex; gap: 26px; align-items:center; }
   .menu a{
@@ -2324,7 +2325,7 @@
     header.site{ padding-top: 12px; }
     .nav{ padding-bottom: 12px; gap: 10px; }
     .brand{ font-size: 19px; gap: 8px; }
-    .brand .dot{ width: 12px; height: 12px; box-shadow: 2px 2px 0 var(--ink); }
+    .brand .dot{ width: 28px; height: 28px; }
     .menu{ gap: 12px; }
     .menu a.back{ white-space: nowrap; font-size: 13px; }
     .lang-switch{ padding: 2px; }
@@ -4731,7 +4732,7 @@
           <img class="quiz-photo" src="assets/gang-bembe.jpg" alt="Bembe" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
             <p><strong>C’est Bembe.</strong></p>
-            <p>En 2024, quelqu’un s’est servi de l’IA pour imiter quelle voix et voler des millions ?</p>
+            <p>En 2024, quelqu’un s’est servi de l’IA pour imiter la voix d’une personne et voler des millions. À qui était cette voix ?</p>
             <p class="quiz-hint">Clique sur une réponse pour découvrir la bonne en dessous.</p>
           </div>
         </div>
@@ -5009,7 +5010,7 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
         <div class="quiz-bubble">
-          <p><strong>Salut, c’est encore Rebecca !</strong></p>
+          <p><strong>Salut, moi c’est Rebecca !</strong></p>
           <p>Tu n’as pas à décider MAINTENANT, mais il n’est jamais trop tôt pour développer de belles compétences ! Voici ce qui t’aidera à travailler avec l’IA.</p>
         </div>
       </div>
@@ -5126,9 +5127,9 @@
            The book's own "Quick AI Quiz" trivia block is intentionally left out. -->
       <div class="quiz-block">
         <div class="quiz-card">
-          <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
+          <img class="quiz-photo" src="assets/gang-nallah.jpg" alt="Nallah" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Salut, c’est Rebecca. Une petite question rapide !</strong></p>
+            <p><strong>Encore moi, Nallah ! Une petite question rapide !</strong></p>
             <p>Selon les spécialistes de l’IA, quelle est la compétence la plus recherchée ?</p>
             <p class="quiz-hint">Clique sur une réponse pour découvrir la bonne en dessous.</p>
           </div>
@@ -5566,7 +5567,7 @@
         </div>
         <div class="glossary-entry" id="glossary-manipulate">
           <dt>Manipuler</dt>
-          <dd>Pousser quelqu’un à faire quelque chose sans qu’il s’aperçoive qu’on le pousse. C’est exactement pour ça qu’un ordinateur n’a pas le droit de le faire avec des enfants.</dd>
+          <dd>Influencer quelqu’un en le trompant, pour qu’il fasse ou croie quelque chose sans s’en rendre compte. C’est exactement pour ça qu’un ordinateur n’a pas le droit de le faire avec des enfants.</dd>
         </div>
         <div class="glossary-entry" id="glossary-hardware">
           <dt>Matériel (hardware)</dt>

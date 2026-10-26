@@ -20,7 +20,9 @@
 <meta property="og:type" content="website" />
 <meta name="twitter:card" content="summary_large_image" />
 
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,10 +119,9 @@
     color: inherit;
   }
   .brand .dot{
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--yellow);
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    /* Das Gesicht der KI-Wolke, dasselbe Bild wie das Tab-Symbol */
+    width: 34px; height: 34px; flex: none;
+    background: url("assets/favicon-192.png") center / contain no-repeat;
   }
   .menu{ display:flex; gap: 26px; }
   .menu a{

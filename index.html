@@ -21,7 +21,9 @@
 <link rel="alternate" hreflang="pt" href="https://gr4ai.org/guide-pt.html" />
 <link rel="alternate" hreflang="x-default" href="https://gr4ai.org/" />
 
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,10 +119,9 @@
     color: inherit;
   }
   .brand .dot{
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--yellow);
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    /* Das Gesicht der KI-Wolke, dasselbe Bild wie das Tab-Symbol */
+    width: 34px; height: 34px; flex: none;
+    background: url("assets/favicon-192.png") center / contain no-repeat;
   }
   .menu{ display:flex; gap: 26px; align-items:center; }
   .menu a{
@@ -2324,7 +2325,7 @@
     header.site{ padding-top: 12px; }
     .nav{ padding-bottom: 12px; gap: 10px; }
     .brand{ font-size: 19px; gap: 8px; }
-    .brand .dot{ width: 12px; height: 12px; box-shadow: 2px 2px 0 var(--ink); }
+    .brand .dot{ width: 28px; height: 28px; }
     .menu{ gap: 12px; }
     .menu a.back{ white-space: nowrap; font-size: 13px; }
     .lang-switch{ padding: 2px; }
@@ -4731,7 +4732,7 @@
           <img class="quiz-photo" src="assets/gang-bembe.jpg" alt="Bembe" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
             <p><strong>Bembe here.</strong></p>
-            <p>In 2024, someone used AI to fake whose voice to steal millions of pounds?</p>
+            <p>In 2024, someone used AI to fake a person's voice and steal millions of pounds. Whose voice was it?</p>
             <p class="quiz-hint">Click an answer to reveal the right one below.</p>
           </div>
         </div>
@@ -5009,7 +5010,7 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
         <div class="quiz-bubble">
-          <p><strong>Hi, Rebecca again!</strong></p>
+          <p><strong>Hi, I'm Rebecca!</strong></p>
           <p>You don't have to decide NOW, but it's never too early to start building brilliant skills! Here's what will help you work with AI.</p>
         </div>
       </div>
@@ -5126,9 +5127,9 @@
            The book's own "Quick AI Quiz" trivia block is intentionally left out. -->
       <div class="quiz-block">
         <div class="quiz-card">
-          <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
+          <img class="quiz-photo" src="assets/gang-nallah.jpg" alt="Nallah" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Hi, I'm Rebecca. Here's a quick one!</strong></p>
+            <p><strong>Nallah again! Here's a quick one!</strong></p>
             <p>What's the most in-demand AI skill, according to AI experts?</p>
             <p class="quiz-hint">Click an answer to reveal the right one below.</p>
           </div>
@@ -5566,7 +5567,7 @@
         </div>
         <div class="glossary-entry" id="glossary-manipulate">
           <dt>Manipulate</dt>
-          <dd>To push somebody into doing something without them noticing they are being pushed. That is why a computer is not allowed to do it to children.</dd>
+          <dd>To trick somebody into doing or believing something, without them noticing. That is why a computer is not allowed to do it to children.</dd>
         </div>
         <div class="glossary-entry" id="glossary-model">
           <dt>Model</dt>

@@ -22,7 +22,9 @@
 <link rel="alternate" hreflang="pt" href="https://gr4ai.org/guide-pt.html" />
 <link rel="alternate" hreflang="x-default" href="https://gr4ai.org/" />
 
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -118,10 +120,9 @@
     color: inherit;
   }
   .brand .dot{
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--yellow);
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    /* Das Gesicht der KI-Wolke, dasselbe Bild wie das Tab-Symbol */
+    width: 34px; height: 34px; flex: none;
+    background: url("assets/favicon-192.png") center / contain no-repeat;
   }
   .menu{ display:flex; gap: 26px; align-items:center; }
   .menu a{
@@ -2325,7 +2326,7 @@
     header.site{ padding-top: 12px; }
     .nav{ padding-bottom: 12px; gap: 10px; }
     .brand{ font-size: 19px; gap: 8px; }
-    .brand .dot{ width: 12px; height: 12px; box-shadow: 2px 2px 0 var(--ink); }
+    .brand .dot{ width: 28px; height: 28px; }
     .menu{ gap: 12px; }
     .menu a.back{ white-space: nowrap; font-size: 13px; }
     .lang-switch{ padding: 2px; }
@@ -5008,7 +5009,7 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
         <div class="quiz-bubble">
-          <p><strong>Hallo, hier ist wieder Rebecca!</strong></p>
+          <p><strong>Hallo, ich bin Rebecca!</strong></p>
           <p>Du musst dich JETZT noch nicht entscheiden, aber es ist nie zu früh, tolle Fähigkeiten zu sammeln! Das hier hilft dir beim Arbeiten mit KI.</p>
         </div>
       </div>
@@ -5125,9 +5126,9 @@
            The book's own "Quick AI Quiz" trivia block is intentionally left out. -->
       <div class="quiz-block">
         <div class="quiz-card">
-          <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
+          <img class="quiz-photo" src="assets/gang-nallah.jpg" alt="Nallah" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Hallo, ich bin Rebecca. Hier kommt eine schnelle Frage!</strong></p>
+            <p><strong>Nallah noch mal! Hier kommt eine schnelle Frage!</strong></p>
             <p>Welche KI-Fähigkeit ist laut KI-Fachleuten am gefragtesten?</p>
             <p class="quiz-hint">Klicke auf eine Antwort. Die richtige erscheint darunter.</p>
           </div>
@@ -5548,7 +5549,7 @@
         </div>
         <div class="glossary-entry" id="glossary-manipulate">
           <dt>Manipulieren</dt>
-          <dd>Jemanden zu etwas bringen, ohne dass die Person merkt, dass sie gelenkt wird. Genau deshalb darf ein Computer das bei Kindern nicht tun.</dd>
+          <dd>Jemanden mit Tricks dazu bringen, etwas zu tun oder zu glauben, ohne dass die Person es merkt. Genau deshalb darf ein Computer das bei Kindern nicht tun.</dd>
         </div>
         <div class="glossary-entry" id="glossary-machine-learning">
           <dt>Maschinelles Lernen</dt>

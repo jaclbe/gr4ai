@@ -40,6 +40,7 @@ gr4ai/
 ├── about.html              The project page (EN): book, chapters, team, contact.
 ├── about-de.html …         The project page in DE, FR, ES, PT and EL (about-xx.html).
 ├── guide.html              Redirect stub → /
+├── favicon.ico             Tab icon for browsers that ask for /favicon.ico directly.
 ├── _redirects              Netlify redirect rules.
 ├── README.md               This file.
 ├── CONTRIBUTING.md         How to set up, edit, and ship changes.
@@ -47,7 +48,9 @@ gr4ai/
 ├── LICENSE                 MIT (code only — see the note in the file about images).
 ├── .gitignore
 ├── assets/                 Every image the live site uses.
-│   ├── favicon.svg              Browser tab icon
+│   ├── favicon-32.png           Browser tab icon (the AI cloud's face, cut from ai-cloud.png)
+│   ├── favicon-192.png          Same, larger (Android, bookmarks)
+│   ├── apple-touch-icon.png     Same on white, for the iPhone home screen
 │   ├── card.jpg                 Social share image (Open Graph)
 │   │
 │   │   — used by the guide —

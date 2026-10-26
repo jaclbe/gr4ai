@@ -21,7 +21,9 @@
 <link rel="alternate" hreflang="pt" href="https://gr4ai.org/guide-pt.html" />
 <link rel="alternate" hreflang="x-default" href="https://gr4ai.org/" />
 
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,10 +119,9 @@
     color: inherit;
   }
   .brand .dot{
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--yellow);
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    /* Das Gesicht der KI-Wolke, dasselbe Bild wie das Tab-Symbol */
+    width: 34px; height: 34px; flex: none;
+    background: url("assets/favicon-192.png") center / contain no-repeat;
   }
   .menu{ display:flex; gap: 26px; align-items:center; }
   .menu a{
@@ -2324,7 +2325,7 @@
     header.site{ padding-top: 12px; }
     .nav{ padding-bottom: 12px; gap: 10px; }
     .brand{ font-size: 19px; gap: 8px; }
-    .brand .dot{ width: 12px; height: 12px; box-shadow: 2px 2px 0 var(--ink); }
+    .brand .dot{ width: 28px; height: 28px; }
     .menu{ gap: 12px; }
     .menu a.back{ white-space: nowrap; font-size: 13px; }
     .lang-switch{ padding: 2px; }
@@ -3437,7 +3438,7 @@
       </div>
       <div class="info-callout">
         <p class="info-callout-kicker"><span class="emoji">🧭</span> Cómo usar esta página</p>
-        <p>Puedes explorar esta página por tu cuenta: desplázate, toca, juega. Pero es aún mejor con una persona adulta cerca: tu madre o tu padre, quien te cuida o tu profe. Algunas preguntas de aquí son preguntas grandes, y las preguntas grandes son más divertidas si se hablan que si se piensan a solas.</p>
+        <p>Puedes explorar esta página por tu cuenta: desplázate, toca, juega. Pero es aún mejor con una persona adulta cerca: tu madre o tu padre, quien te cuida o tu profe. Algunas preguntas de aquí son preguntas grandes, y las preguntas grandes son más divertidas si se hablan con una persona adulta en vez de pensarlas a solas.</p>
         <p>Cada palabra difícil viene explicada. Si una palabra tiene una línea de puntos debajo, tócala y una tarjetita te dirá qué significa.</p>
         <p>Para ir directo a un capítulo, toca el botón <strong>Capítulos</strong> de arriba de la pantalla.</p>
         <p>Esta página es gratis, para todo el mundo.</p>
@@ -3469,8 +3470,8 @@
       <div class="chapter-intro">
         <span class="chapter-num">01</span>
         <h3>Del entorno físico al mundo digital</h3>
-        <p>Antes de explicar qué es la Inteligencia Artificial (también llamada IA), hay que entender cómo se relaciona con nuestro mundo de todos los días.</p>
-        <p>Nuestro mundo de todos los días también se llama entorno físico: ahí vivimos, respiramos, comemos, aprendemos y jugamos. La Inteligencia Artificial funciona en el mundo digital.</p>
+        <p>Antes de explicar qué es la Inteligencia Artificial (también llamada IA), hay que entender cómo se relaciona con nuestro mundo del día a día.</p>
+        <p>Nuestro mundo del día a día también se llama entorno físico: ahí vivimos, respiramos, comemos, aprendemos y jugamos. La Inteligencia Artificial funciona en el mundo digital.</p>
         <p><strong>¡Vamos a ver en qué se diferencian!</strong></p>
       </div>
 
@@ -3493,7 +3494,7 @@
 
           <div class="compare-item is-physical">
             <span class="compare-icon" aria-hidden="true">🌍</span>
-            <div><span class="compare-tag">Físico</span><strong>Cerebro</strong>: un procesador humano de ideas, pensamientos y conocimientos que nos ayuda a entender el mundo físico y a crear conocimiento nuevo</div>
+            <div><span class="compare-tag">Físico</span><strong>Cerebro</strong>: un procesador humano de ideas, pensamientos, emociones y conocimientos que nos ayuda a entender el mundo físico y a crear conocimiento nuevo</div>
           </div>
           <div class="compare-arrow" aria-hidden="true">→</div>
           <div class="compare-item is-digital">
@@ -3532,7 +3533,7 @@
           <div class="quiz-bubble">
             <p><strong>Hola, me llamo Katerina.</strong></p>
             <p>¿Sabes cuál es la pregunta que más se hace sobre la IA?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -3546,7 +3547,7 @@
           <img class="quiz-cloud" src="assets/ai-cloud.png" alt="" aria-hidden="true" />
           <div class="quiz-answer-bubble" role="status">
             <strong>Respuesta</strong>
-            <p>Es verdad: «¿La IA dominará el mundo?» es la pregunta que más hace la gente. La respuesta honesta es que la IA es una herramienta creada y controlada por personas, no un robot malvado de película. Mientras las personas sigan al mando y la usen con responsabilidad, la IA está aquí para ayudarnos, no para reemplazarnos.</p>
+            <p>Es verdad: «¿La IA dominará el mundo?» es la pregunta que más se hace. En realidad, la IA es una herramienta creada y controlada por personas, no un robot malvado de película. Mientras las personas sigan al mando y la usen con responsabilidad, la IA está aquí para ayudarnos, no para reemplazarnos.</p>
           </div>
         </div>
       </div>
@@ -3565,7 +3566,7 @@
         <img class="quiz-photo teal" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
         <div class="quiz-bubble teal">
           <p><strong>Hola, me llamo Rebecca.</strong></p>
-          <p>IA significa <a href="#glossary-artificial-intelligence-ai" class="glossary-link">Inteligencia Artificial</a>. Quiere decir hacer que las computadoras sean lo bastante listas como para aprender y resolver problemas, ¡igual que nosotros!</p>
+          <p>IA significa <a href="#glossary-artificial-intelligence-ai" class="glossary-link">Inteligencia Artificial</a>. Es decir, hacer que las computadoras sean lo bastante listas como para aprender y resolver problemas, ¡igual que nosotros!</p>
         </div>
       </div>
 
@@ -3659,7 +3660,7 @@
           </svg>
         </div>
 
-        <p>El «ciclo de expectación de Gartner» muestra cómo una tecnología nueva pasa por picos de entusiasmo, luego por dudas y después por el momento en que se vuelve de verdad útil: resuelve problemas reales y hace bien a las personas. La IA pasó por TODAS estas etapas antes de convertirse en la tecnología increíble que tenemos hoy. Mira la curva de arriba: ¿encuentras la parte en la que todo el mundo se emociona?</p>
+        <p>El «Ciclo de Sobreexpectación de Gartner» muestra cómo una tecnología nueva pasa por picos de entusiasmo, luego por dudas y después por el momento en que se vuelve de verdad útil: resuelve problemas reales y hace bien a las personas. La IA pasó por TODAS estas etapas antes de convertirse en la tecnología increíble que tenemos hoy. Mira la curva de arriba: ¿encuentras la parte en la que todo el mundo se emociona?</p>
       </div>
     </div>
   </section>
@@ -3676,14 +3677,14 @@
         <img class="quiz-photo purple" src="assets/gang-anish.jpg" alt="Anish" loading="lazy" decoding="async" />
         <div class="quiz-bubble purple">
           <p><strong>Hola, me llamo Anish.</strong></p>
-          <p>Imagina que le enseñas a un niño pequeño a reconocer un gato. Le muestras MUCHÍSIMOS gatos.</p>
-          <p>¡Así es exactamente como aprende la IA! Se llama <a href="#glossary-machine-learning" class="glossary-link">APRENDIZAJE AUTOMÁTICO</a>.</p>
+          <p>Imagínate que le estás enseñando a un niño pequeño a reconocer un gato. Le muestras MUCHÍSIMOS gatos.</p>
+          <p>¡Exactamente así aprende la IA! Se llama <a href="#glossary-machine-learning" class="glossary-link">APRENDIZAJE AUTOMÁTICO</a>.</p>
         </div>
       </div>
 
       <div class="concept-grid">
         <div class="concept-card" style="background:var(--jet); color:#fff">
-          <h4><span class="emoji">📊</span> 1. Reunir <a href="#glossary-data" class="glossary-link" onclick="event.stopPropagation()">datos</a></h4>
+          <h4><span class="emoji">📊</span> 1. Recoger <a href="#glossary-data" class="glossary-link" onclick="event.stopPropagation()">datos</a></h4>
           <ul><li>Millones de ejemplos (fotos, palabras, números)</li></ul>
         </div>
         <div class="concept-card" style="background:var(--coral)">
@@ -3768,9 +3769,9 @@
         <div class="quiz-card">
           <img class="quiz-photo purple" src="assets/gang-ronan.jpg" alt="Ronan" loading="lazy" decoding="async" />
           <div class="quiz-bubble purple">
-            <p><strong>¡Eh, soy Ronan y tengo una pregunta rápida para ti!</strong></p>
+            <p><strong>¡Eyyy, soy Ronan y tengo una pregunta rápida para ti!</strong></p>
             <p>¿Sabes cuántos «<a href="#glossary-parameters" class="glossary-link">parámetros</a>» han aprendido a ajustar las IA más grandes de hoy?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -3808,7 +3809,7 @@
         <img class="quiz-photo" src="assets/gang-bembe.jpg" alt="Bembe" loading="lazy" decoding="async" />
         <div class="quiz-bubble">
           <p><strong>Hola, me llamo Bembe.</strong></p>
-          <p>¡Antes de la IA, entendamos las computadoras! Una computadora tiene <a href="#glossary-hardware" class="glossary-link">HARDWARE</a> (las partes físicas) y <a href="#glossary-software" class="glossary-link">SOFTWARE</a> (los programas).</p>
+          <p>¡Antes de la IA, vamos a ver un poco las computadoras! Una computadora tiene <a href="#glossary-hardware" class="glossary-link">HARDWARE</a> (las partes físicas) y <a href="#glossary-software" class="glossary-link">SOFTWARE</a> (los programas).</p>
         </div>
       </div>
 
@@ -3873,7 +3874,7 @@
           <div class="quiz-bubble">
             <p><strong>Hola, soy Fleur, ¡y esta es divertida!</strong></p>
             <p>¿Cuánto tardó <a href="#glossary-chatgpt" class="glossary-link">ChatGPT</a> en llegar al millón de usuarios?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -3887,7 +3888,7 @@
           <img class="quiz-cloud" src="assets/ai-cloud.png" alt="" aria-hidden="true" />
           <div class="quiz-answer-bubble" role="status">
             <strong>Respuesta</strong>
-            <p>¡Solo 5 días! Compáralo con Netflix (3 años y medio) o Instagram (2 meses y medio): la IA se extendió más rápido que casi cualquier cosa en la historia.</p>
+            <p>¡Solo 5 días! Compáralo con Netflix (3 años y medio) o Instagram (2 meses y medio): la IA se extendió más rápido que casi cualquier otra cosa en la historia.</p>
           </div>
         </div>
       </div>
@@ -3928,7 +3929,7 @@
           <span class="pill pill-red">Operar a alguien por su cuenta</span>
           <span class="pill pill-red">Abrazar a alguien o darle la mano</span>
           <span class="pill pill-red">Criar a un bebé</span>
-          <span class="pill pill-red">Enseñar la diferencia entre «bien» y «mal» en situaciones difíciles</span>
+          <span class="pill pill-red">Enseñar la diferencia entre «el bien» y «el mal» en situaciones difíciles</span>
           <span class="pill pill-red">Ayudar a una persona a cruzar la calle</span>
         </div>
       </div>
@@ -4018,9 +4019,9 @@
         <div class="quiz-card">
           <img class="quiz-photo" src="assets/ling-quiz.jpg" alt="Ling" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Hola, soy Ling, ¡esta es difícil!</strong></p>
+            <p><strong>Hola, soy Ling, ¡esta ya es un poco complicada!</strong></p>
             <p>Con todo lo que la IA sabe hacer, ¿qué es una cosa que TODAVÍA no puede?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -4056,7 +4057,7 @@
         </div>
         <div class="gallery-step">
           <span class="gallery-step-num">2</span>
-          <p><strong>Fotografíala.</strong> Hazle una foto nítida a tu dibujo, o guarda la imagen que generaste.</p>
+          <p><strong>Fotografíala.</strong> Hazle una foto clara a tu dibujo, o guarda la imagen que generaste.</p>
         </div>
         <div class="gallery-step">
           <span class="gallery-step-num">3</span>
@@ -4086,7 +4087,7 @@
       <div class="chapter-intro">
         <span class="chapter-num">06</span>
         <h3>¡Personas reales con trabajos reales de IA en todo el mundo!</h3>
-        <p>Conoce a 9 <a href="#glossary-professionals" class="glossary-link">profesionales</a> increíbles que usan la IA cada día en su trabajo. Toca un punto o pasa el ratón por encima para conocerlos.</p>
+        <p>Conoce a 9 <a href="#glossary-professionals" class="glossary-link">profesionales</a> increíbles que usan la IA todos los días en su trabajo. Toca un punto o pasa el ratón por encima para conocerlos.</p>
       </div>
 
       <div class="worldmap-wrap">
@@ -4189,7 +4190,7 @@
         <img class="quiz-photo" src="assets/gang-ling.jpg" alt="Ling" loading="lazy" decoding="async" />
         <div class="quiz-bubble">
           <p><strong>¡Hola, Ling otra vez!</strong></p>
-          <p>¡La IA está por TODAS PARTES a tu alrededor ahora mismo! Vamos a ver dónde la encuentras en la vida real.</p>
+          <p>¡La IA está por TODAS PARTES a tu alrededor ahora mismo! Vamos a ver dónde la encuentras en la vida cotidiana.</p>
         </div>
       </div>
 
@@ -4264,7 +4265,7 @@
             <div class="flip-back has-image" style="background:var(--teal)">
               <div class="flip-back-text">
                 <h4>Tiempo</h4>
-                <p>Pronósticos del tiempo a 5 días más precisos, predicción de huracanes, <a href="#glossary-monitor" class="glossary-link" onclick="event.stopPropagation()">vigilancia</a> del clima, avisos tempranos de inundación.</p>
+                <p>Pronósticos del tiempo precisos para 5 días, predicción de huracanes, <a href="#glossary-monitor" class="glossary-link" onclick="event.stopPropagation()">vigilancia</a> del clima, avisos tempranos de inundación.</p>
               </div>
               <img class="flip-back-img" src="assets/daily-weather.jpg" alt="Ilustración del tiempo" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" style="cursor:zoom-in" loading="lazy" decoding="async" />
             </div>
@@ -4392,8 +4393,8 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo teal" src="assets/gang-fleur.jpg" alt="Fleur" loading="lazy" decoding="async" />
         <div class="quiz-bubble teal">
-          <p><strong>¡Aquí Fleur otra vez!</strong></p>
-          <p>¡La IA incluso diseña ropa y nos ayuda a explorar el espacio! La lista de lo que puede hacer crece cada día.</p>
+          <p><strong>¡Aquí está Fleur otra vez!</strong></p>
+          <p>¡La IA incluso diseña ropa y nos ayuda a explorar el espacio! La lista de lo que puede hacer crece todos los días.</p>
         </div>
       </div>
 
@@ -4528,9 +4529,9 @@
         <div class="quiz-card">
           <img class="quiz-photo teal" src="assets/gang-katerina.jpg" alt="Katerina" loading="lazy" decoding="async" />
           <div class="quiz-bubble teal">
-            <p><strong>¡Aquí Katerina, una pregunta más para ti!</strong></p>
+            <p><strong>¡Aquí está Katerina, con una pregunta más para ti!</strong></p>
             <p>¿Cuánto tarda una IA en leer una <a href="#glossary-scan" class="glossary-link">imagen médica</a>?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -4562,7 +4563,7 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo green" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
         <div class="quiz-bubble green">
-          <p><strong>Aquí Rebecca. ¿Te está gustando hasta ahora?</strong></p>
+          <p><strong>¡Aquí está Rebecca! ¿Te está gustando hasta ahora?</strong></p>
           <p>La IA puede hacer un montón de cosas INCREÍBLES para ayudar a las personas y hacer del mundo un lugar mejor. ¡Te enseño algunas!</p>
         </div>
       </div>
@@ -4589,7 +4590,7 @@
         <div class="concept-card" style="background:var(--gold)">
           <h4><span class="emoji">🌍</span> Ayuda al planeta</h4>
           <ul>
-            <li>Sigue el cambio climático</li>
+            <li>Sigue el rastro del cambio climático</li>
             <li>Hace las <a href="#glossary-solar-panel" class="glossary-link">placas solares</a> más inteligentes</li>
             <li>Reduce el desperdicio de comida</li>
             <li>Planea rutas <a href="#glossary-eco-friendly" class="glossary-link">ecológicas</a> </li>
@@ -4631,7 +4632,7 @@
           <div class="quiz-bubble green">
             <p><strong>¡Soy Anish, esta me toca a mí!</strong></p>
             <p>¿Cuánto tardó la IA en ayudar a diseñar una vacuna contra la COVID-19?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -4683,7 +4684,7 @@
           <ul>
             <li>La IA aprende de TUS <a href="#glossary-data" class="glossary-link" onclick="event.stopPropagation()">datos</a></li>
             <li>Reconocimiento facial en la calle</li>
-            <li>Tus hábitos en internet, vigilados</li>
+            <li>Tus pasos en internet, rastreados</li>
             <li>¡Piensa antes de compartir!</li>
           </ul>
         </div>
@@ -4730,9 +4731,9 @@
         <div class="quiz-card">
           <img class="quiz-photo" src="assets/gang-bembe.jpg" alt="Bembe" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Aquí Bembe.</strong></p>
+            <p><strong>Aquí está Bembe.</strong></p>
             <p>En 2024, alguien usó la IA para falsificar la voz de una persona y robar millones. ¿De quién era la voz?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -4824,7 +4825,7 @@
           <div class="quiz-bubble">
             <p><strong>Hola, soy Ling, ¡una pregunta más!</strong></p>
             <p>¿Qué aprobó la <a href="#glossary-european-union" class="glossary-link" onclick="event.stopPropagation()">Unión Europea</a> en 2024?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -4850,7 +4851,7 @@
     <div class="wrap">
       <div class="chapter-intro">
         <span class="chapter-num">12</span>
-        <h3>Carreras con IA: ¡tu futuro!</h3>
+        <h3>Profesiones con IA: ¡tu futuro!</h3>
       </div>
 
       <div class="explain-card quiz-card">
@@ -4870,11 +4871,11 @@
             <div class="career-card-inner">
               <div class="career-card-front" style="background:var(--coral)">
                 <span class="emoji">🩺</span>
-                <h4>Médico con IA</h4>
+                <h4>Médica con IA</h4>
               </div>
               <div class="career-card-back" style="background:var(--coral)">
-                <img class="career-card-img" src="assets/career-ai-doctor.jpg" alt="Ilustración de médico con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
-                <h4>Médico con IA</h4>
+                <img class="career-card-img" src="assets/career-ai-doctor.jpg" alt="Ilustración de médica con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
+                <h4>Médica con IA</h4>
                 <p>Usa la IA para detectar enfermedades en las <a href="#glossary-scan" class="glossary-link" onclick="event.stopPropagation()">imágenes</a> y encontrar el mejor tratamiento para cada paciente.</p>
                 <p class="career-study">Estudia: medicina + informática</p>
               </div>
@@ -4884,11 +4885,11 @@
             <div class="career-card-inner">
               <div class="career-card-front" style="background:var(--jet); color:#fff">
                 <span class="emoji">🎮</span>
-                <h4>Diseñador de videojuegos con IA</h4>
+                <h4>Diseñadora de videojuegos con IA</h4>
               </div>
               <div class="career-card-back" style="background:var(--jet); color:#fff">
-                <img class="career-card-img" src="assets/career-ai-game-designer.jpg" alt="Ilustración de diseñador de videojuegos con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
-                <h4>Diseñador de videojuegos con IA</h4>
+                <img class="career-card-img" src="assets/career-ai-game-designer.jpg" alt="Ilustración de diseñadora de videojuegos con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
+                <h4>Diseñadora de videojuegos con IA</h4>
                 <p>Crea personajes y mundos inteligentes en los videojuegos, que aprenden y se adaptan a quien juega.</p>
                 <p class="career-study">Estudia: informática + arte + matemáticas</p>
               </div>
@@ -4898,11 +4899,11 @@
             <div class="career-card-inner">
               <div class="career-card-front" style="background:var(--gold)">
                 <span class="emoji">🌍</span>
-                <h4>Climatóloga con IA</h4>
+                <h4>Climatólogo con IA</h4>
               </div>
               <div class="career-card-back" style="background:var(--gold)">
-                <img class="career-card-img" src="assets/career-ai-climate-scientist.jpg" alt="Ilustración de climatóloga con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
-                <h4>Climatóloga con IA</h4>
+                <img class="career-card-img" src="assets/career-ai-climate-scientist.jpg" alt="Ilustración de climatólogo con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
+                <h4>Climatólogo con IA</h4>
                 <p>Construye modelos de IA para predecir el cambio climático y encontrar soluciones que salven el planeta.</p>
                 <p class="career-study">Estudia: ciencias + geografía + matemáticas</p>
               </div>
@@ -4968,11 +4969,11 @@
             <div class="career-card-inner">
               <div class="career-card-front" style="background:var(--cyan)">
                 <span class="emoji">🏦</span>
-                <h4>Banquera con IA</h4>
+                <h4>Banquero con IA</h4>
               </div>
               <div class="career-card-back" style="background:var(--cyan)">
-                <img class="career-card-img" src="assets/economics-finance.webp" alt="Ilustración: Banquera con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
-                <h4>Banquera con IA</h4>
+                <img class="career-card-img" src="assets/economics-finance.webp" alt="Ilustración: Banquero con IA" onclick="event.stopPropagation(); openLightbox(this.src, this.alt)" loading="lazy" decoding="async" />
+                <h4>Banquero con IA</h4>
                 <p>Crea IA que detecta una tarjeta robada en una fracción de segundo y mantiene a salvo el dinero de la gente.</p>
                 <p class="career-study">Estudia: matemáticas + economía + informática</p>
               </div>
@@ -5009,7 +5010,7 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
         <div class="quiz-bubble">
-          <p><strong>¡Hola, Rebecca otra vez!</strong></p>
+          <p><strong>¡Hola! Soy Rebecca.</strong></p>
           <p>No tienes que decidirlo AHORA, ¡pero nunca es pronto para empezar a construir buenas habilidades! Esto es lo que te ayudará a trabajar con la IA.</p>
         </div>
       </div>
@@ -5126,11 +5127,11 @@
            The book's own "Quick AI Quiz" trivia block is intentionally left out. -->
       <div class="quiz-block">
         <div class="quiz-card">
-          <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Rebecca" loading="lazy" decoding="async" />
+          <img class="quiz-photo" src="assets/gang-nallah.jpg" alt="Nallah" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Hola, soy Rebecca, ¡va una rapidita!</strong></p>
+            <p><strong>¡Otra vez Nallah! ¡Aquí tienes una rapidita!</strong></p>
             <p>Según los expertos en IA, ¿cuál es la habilidad más buscada?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -5162,7 +5163,7 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo teal" src="assets/gang-anish.jpg" alt="Anish" loading="lazy" decoding="async" />
         <div class="quiz-bubble teal">
-          <p><strong>¡Aquí Anish otra vez, con unas ideas finales!</strong></p>
+          <p><strong>¡Aquí está Anish otra vez, con unas ideas finales!</strong></p>
           <p>El futuro con la IA podría ser increíble, pero solo si NOSOTROS tomamos buenas decisiones ahora sobre cómo usarla de forma responsable.</p>
         </div>
       </div>
@@ -5253,9 +5254,9 @@
         <div class="quiz-card">
           <img class="quiz-photo teal" src="assets/gang-ronan.jpg" alt="Ronan" loading="lazy" decoding="async" />
           <div class="quiz-bubble teal">
-            <p><strong>¡Eh, soy Ronan, la última!</strong></p>
+            <p><strong>¡Eyyy, soy Ronan! ¡Aquí tienes la última!</strong></p>
             <p>Aparte del hambre en el mundo y el cambio climático, ¿qué enfermedad creen los científicos que la IA podría ayudar a erradicar?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -5323,7 +5324,7 @@
           <div class="principle-blob" style="background:var(--pink); color:var(--ink)">
             <span class="emoji">⚖️</span>
             <strong style="color:var(--ink)">Conoce tus derechos</strong>
-            Tienes derecho a saber cuándo se usa la IA contigo y a hacer preguntas sobre ello.
+            Tienes derecho a saber cuándo se utiliza la IA en algo que te afecta, y a investigarlo.
           </div>
         </div>
       </div>
@@ -5342,9 +5343,9 @@
         <div class="quiz-card">
           <img class="quiz-photo" src="assets/gang-fleur.jpg" alt="Fleur" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Hola, soy Fleur, ¡la última!</strong></p>
+            <p><strong>¡Hola, soy Fleur! ¡Ahora sí que es la última!</strong></p>
             <p>¿Por qué un sistema de IA de contratación rechazó una vez a TODAS las mujeres para puestos de ingeniería?</p>
-            <p class="quiz-hint">Haz clic en una respuesta para descubrir abajo cuál es la correcta.</p>
+            <p class="quiz-hint">Haz clic en una respuesta para descubrir la correcta más abajo.</p>
           </div>
         </div>
 
@@ -5458,7 +5459,7 @@
         </div>
         <div class="glossary-entry" id="glossary-bot">
           <dt>Bot</dt>
-          <dd>Un programa pequeño que hace un trabajo una y otra vez por su cuenta: responder mensajes, publicar, revisar una página. Viene de «robot», pero no hay nada que puedas tocar.</dd>
+          <dd>Un programa pequeño que hace un trabajo una y otra vez por su cuenta: responder mensajes, publicar, revisar una página web. Viene de «robot», pero no hay nada que puedas tocar.</dd>
         </div>
         <div class="glossary-entry" id="glossary-flu-outbreak">
           <dt>Brote de gripe</dt>
@@ -5514,11 +5515,11 @@
         </div>
         <div class="glossary-entry" id="glossary-disability">
           <dt>Discapacidad</dt>
-          <dd>Algo del cuerpo o de la mente de una persona que hace que partes del mundo sean más difíciles de usar: no poder ver una pantalla, oír una voz o subir escaleras. El buen diseño arregla el mundo, no a la persona.</dd>
+          <dd>Algo en el cuerpo o la mente de una persona que le hace más difícil que a otras hacer ciertas cosas, como ver una pantalla, oír una voz o subir escaleras. Un buen diseño adapta el mundo a las personas, y no al revés.</dd>
         </div>
         <div class="glossary-entry" id="glossary-ui-ux-design">
           <dt>diseño de interfaces</dt>
-          <dd>Diseñar cómo se ve una aplicación o una página y cómo se siente al usarla: dónde van los botones, qué pasa cuando tocas uno y si el conjunto tiene sentido.</dd>
+          <dd>Diseñar cómo se ve una aplicación o una página web y cómo se siente al usarla: dónde van los botones, qué pasa cuando tocas uno y si el conjunto tiene sentido.</dd>
         </div>
         <div class="glossary-entry" id="glossary-eco-friendly">
           <dt>Ecológico</dt>
@@ -5558,7 +5559,7 @@
         </div>
         <div class="glossary-entry" id="glossary-malaria">
           <dt>La malaria</dt>
-          <dd>Una enfermedad grave que transmiten las picaduras de mosquito. Todavía mata a cientos de miles de personas al año, la mayoría niños y la mayoría en África.</dd>
+          <dd>Una enfermedad grave que transmiten las picaduras de mosquitos. Todavía mata a cientos de miles de personas al año, la mayoría niños y la mayoría en África.</dd>
         </div>
         <div class="glossary-entry" id="glossary-deepfake">
           <dt>Los vídeos deepfake</dt>
@@ -5566,7 +5567,7 @@
         </div>
         <div class="glossary-entry" id="glossary-manipulate">
           <dt>Manipular</dt>
-          <dd>Empujar a alguien a hacer algo sin que se dé cuenta de que lo están empujando. Por eso una computadora no tiene permitido hacérselo a niños.</dd>
+          <dd>Influir de forma engañosa en la voluntad de una persona, sin que se dé cuenta. Por eso una computadora no tiene permitido hacérselo a niños.</dd>
         </div>
         <div class="glossary-entry" id="glossary-model">
           <dt>modelo</dt>
@@ -5630,7 +5631,7 @@
         </div>
         <div class="glossary-entry" id="glossary-surveillance">
           <dt>Vigilancia</dt>
-          <dd>Observar a las personas para ver qué hacen, con cámaras, teléfonos o computadoras. Observar en secreto, sin preguntar, es la clase que ahora prohíbe la ley.</dd>
+          <dd>Observar a las personas para ver qué hacen, con cámaras, teléfonos o computadoras. Observar en secreto, sin preguntar, es el tipo de vigilancia que ahora prohíbe la ley.</dd>
         </div>
         <div class="glossary-entry" id="glossary-monitor">
           <dt>Vigilar</dt>

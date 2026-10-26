@@ -21,7 +21,9 @@
 <link rel="alternate" hreflang="pt" href="https://gr4ai.org/guide-pt.html" />
 <link rel="alternate" hreflang="x-default" href="https://gr4ai.org/" />
 
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,10 +119,9 @@
     color: inherit;
   }
   .brand .dot{
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--yellow);
-    border: 2px solid var(--ink);
-    box-shadow: 3px 3px 0 var(--ink);
+    /* Das Gesicht der KI-Wolke, dasselbe Bild wie das Tab-Symbol */
+    width: 34px; height: 34px; flex: none;
+    background: url("assets/favicon-192.png") center / contain no-repeat;
   }
   .menu{ display:flex; gap: 26px; align-items:center; }
   .menu a{
@@ -2324,7 +2325,7 @@
     header.site{ padding-top: 12px; }
     .nav{ padding-bottom: 12px; gap: 10px; }
     .brand{ font-size: 19px; gap: 8px; }
-    .brand .dot{ width: 12px; height: 12px; box-shadow: 2px 2px 0 var(--ink); }
+    .brand .dot{ width: 28px; height: 28px; }
     .menu{ gap: 12px; }
     .menu a.back{ white-space: nowrap; font-size: 13px; }
     .lang-switch{ padding: 2px; }
@@ -4731,7 +4732,7 @@
           <img class="quiz-photo" src="assets/gang-bembe.jpg" alt="Μπεμπέ" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
             <p><strong>Ο Μπεμπέ εδώ.</strong></p>
-            <p>Το 2024, κάποιος χρησιμοποίησε ΤΝ για να πλαστογραφήσει τη φωνή ποιου, ώστε να κλέψει εκατομμύρια;</p>
+            <p>Το 2024, κάποιος χρησιμοποίησε ΤΝ για να πλαστογραφήσει τη φωνή ενός ανθρώπου και να κλέψει εκατομμύρια. Ποιανού ήταν η φωνή;</p>
             <p class="quiz-hint">Κάνε κλικ σε μια απάντηση για να αποκαλυφθεί από κάτω η σωστή.</p>
           </div>
         </div>
@@ -5009,7 +5010,7 @@
       <div class="explain-card quiz-card">
         <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Ρεβέκκα" loading="lazy" decoding="async" />
         <div class="quiz-bubble">
-          <p><strong>Γεια, η Ρεβέκκα ξανά!</strong></p>
+          <p><strong>Γεια, είμαι η Ρεβέκκα!</strong></p>
           <p>Δεν χρειάζεται να αποφασίσεις ΤΩΡΑ. Ποτέ όμως δεν είναι νωρίς για να αρχίσεις να χτίζεις σπουδαίες ικανότητες! Να τι θα σε βοηθήσει να δουλέψεις με την ΤΝ.</p>
         </div>
       </div>
@@ -5126,9 +5127,9 @@
            The book's own "Quick AI Quiz" trivia block is intentionally left out. -->
       <div class="quiz-block">
         <div class="quiz-card">
-          <img class="quiz-photo" src="assets/gang-rebecca.jpg" alt="Ρεβέκκα" loading="lazy" decoding="async" />
+          <img class="quiz-photo" src="assets/gang-nallah.jpg" alt="Νάλα" loading="lazy" decoding="async" />
           <div class="quiz-bubble">
-            <p><strong>Γεια, είμαι η Ρεβέκκα. Να μια γρήγορη!</strong></p>
+            <p><strong>Πάλι η Νάλα! Να μια γρήγορη!</strong></p>
             <p>Ποια είναι η πιο περιζήτητη ικανότητα στην ΤΝ, σύμφωνα με τους ειδικούς;</p>
             <p class="quiz-hint">Κάνε κλικ σε μια απάντηση για να αποκαλυφθεί από κάτω η σωστή.</p>
           </div>
@@ -5630,7 +5631,7 @@
         </div>
         <div class="glossary-entry" id="glossary-manipulate">
           <dt>Χειραγωγώ</dt>
-          <dd>Το να σπρώχνεις κάποιον να κάνει κάτι χωρίς να το καταλάβει ότι τον σπρώχνουν. Γι’ αυτό δεν επιτρέπεται σε έναν υπολογιστή να το κάνει σε παιδιά.</dd>
+          <dd>Το να επηρεάζεις κάποιον με εξαπάτηση, ώστε να κάνει ή να πιστέψει κάτι χωρίς να το καταλάβει. Γι’ αυτό δεν επιτρέπεται σε έναν υπολογιστή να το κάνει σε παιδιά.</dd>
         </div>
         <div class="glossary-entry" id="glossary-fake-news">
           <dt>Ψεύτικες ειδήσεις</dt>
