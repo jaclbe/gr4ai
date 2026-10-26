@@ -2934,6 +2934,181 @@
     .lg-stage{ width: clamp(140px, 42vh, 344px); }
     .lg-inner{ gap: 10px; }
   }
+
+  /* ---------- Kapitel-Menü (cn-*) ----------
+     Ein Knopf im Kopf zeigt, in welchem Kapitel man gerade ist, und öffnet
+     eine Liste aller Kapitel mit Titel. Am Schreibtisch klappt sie unter dem
+     Knopf auf, am Telefon kommt sie von unten herein. Ohne JavaScript bleiben
+     die Zahlen 01–15 stehen. */
+  .cn-ready .menu .chapter-links{ display: none; }
+
+  .cn-btn{
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; max-width: 360px;
+    padding: 5px 14px 5px 5px;
+    background: var(--paper); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ink);
+    font: 700 14.5px/1.2 "Inter", system-ui, sans-serif;
+    cursor: pointer; text-align: left;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .cn-btn:hover{ transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+  .cn-btn:active{ transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+  .cn-btn:focus-visible{ outline: 3px solid var(--coral); outline-offset: 3px; }
+  .cn-badge{
+    flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--cn-c, var(--gold));
+    border: 2px solid var(--ink);
+    font: 900 14px/1 "Fraunces", Georgia, serif;
+    color: var(--ink);
+  }
+  .cn-btn .cn-badge{ transition: background-color .25s ease; }
+  .cn-btn-text{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cn-btn-short{ display: none; }
+  .cn-caret{ flex: none; width: 14px; height: 14px; transition: transform .2s ease; }
+  .cn-btn[aria-expanded="true"] .cn-caret{ transform: rotate(180deg); }
+  .cn-btn.cn-bump .cn-badge{ animation: cn-bump .45s ease; }
+  @keyframes cn-bump{ 0%{ transform: scale(1); } 40%{ transform: scale(1.25) rotate(-8deg); } 100%{ transform: scale(1); } }
+
+  .cn-backdrop{
+    position: fixed; inset: 0; z-index: 119;
+    background: rgba(21,23,26,0.28);
+    animation: cn-fade .18s ease;
+  }
+  .cn-panel{
+    position: fixed; z-index: 120;
+    top: 96px; left: 24px;
+    width: min(720px, calc(100vw - 32px));
+    max-height: calc(100vh - 120px);
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--paper);
+    border: 2px solid var(--ink); border-radius: 26px;
+    box-shadow: 7px 7px 0 var(--ink);
+    padding: 20px 20px 18px;
+    animation: cn-drop .2s cubic-bezier(.2,.9,.3,1.2);
+    transform-origin: top left;
+  }
+  .cn-backdrop[hidden], .cn-panel[hidden]{ display: none; }
+  @keyframes cn-fade{ from{ opacity: 0; } }
+  @keyframes cn-drop{ from{ opacity: 0; transform: translateY(-8px) scale(.97); } }
+  @keyframes cn-rise{ from{ transform: translateY(100%); } }
+
+  .cn-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cn-grab{ display: none; }
+  .cn-h{
+    margin: 0;
+    font: 900 24px/1.15 "Fraunces", Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+  .cn-x{
+    flex: none; width: 40px; height: 40px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--paper); color: var(--ink);
+    border: 2px solid var(--ink); cursor: pointer;
+    font-size: 20px; line-height: 1;
+  }
+  .cn-x:hover{ background: var(--gold); }
+  .cn-x:focus-visible{ outline: 3px solid var(--coral); outline-offset: 2px; }
+
+  .cn-progress{ display: flex; align-items: center; gap: 12px; margin: 10px 0 16px; }
+  .cn-bar{
+    flex: 0 0 120px; height: 12px; border-radius: 999px;
+    background: var(--bg-deep); border: 2px solid var(--ink); overflow: hidden;
+  }
+  .cn-fill{ display: block; height: 100%; width: 0; background: var(--coral); transition: width .4s ease; }
+  .cn-fill.is-full{ background: var(--quiz-green); }
+  .cn-count{ margin: 0; font-size: 15px; color: var(--ink-soft); }
+
+  .cn-list{
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+  }
+  .cn-list.cn-chapters{ grid-auto-flow: column; grid-template-rows: repeat(8, auto); }
+  .cn-item{
+    display: flex; align-items: center; gap: 12px;
+    min-height: 52px; padding: 8px 10px 8px 8px;
+    border: 2px solid transparent; border-radius: 16px;
+    color: var(--ink); text-decoration: none;
+    font-size: 15.5px; font-weight: 600; line-height: 1.25;
+    transition: background-color .12s ease, border-color .12s ease;
+  }
+  .cn-item:hover{ background: #F1F5F8; border-color: rgba(21,23,26,0.12); }
+  .cn-item:focus-visible{ outline: 3px solid var(--coral); outline-offset: 1px; }
+  .cn-item .cn-badge{ width: 36px; height: 36px; font-size: 15px; }
+  .cn-t{ flex: 1; min-width: 0; }
+  .cn-tick{
+    flex: none; width: 24px; height: 24px; border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    background: var(--quiz-green); color: #fff;
+    font-size: 14px; font-weight: 900; line-height: 1;
+    transform: rotate(-8deg);
+  }
+  .cn-item.is-seen .cn-tick{ display: inline-flex; }
+  .cn-here{
+    display: none; flex: none;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--ink); color: #fff;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
+  }
+  .cn-item[aria-current] { background: var(--gold); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .cn-item[aria-current] .cn-here{ display: inline-block; }
+  .cn-item[aria-current] .cn-tick{ display: none; }
+
+  .cn-group{
+    margin: 18px 0 8px; padding-top: 14px;
+    border-top: 2px dashed rgba(21,23,26,0.18);
+    font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .cn-about{ display: none; }
+
+  @media (max-width: 760px){
+    /* Am Telefon: kurzer Knopf, die Liste kommt von unten. Der Link
+       „Über das Projekt“ zieht aus dem Kopf in die Liste um. */
+    .cn-ready .menu a.back{ display: none; }
+    .cn-btn{ gap: 7px; min-height: 42px; padding: 4px 11px 4px 4px; font-size: 14px; box-shadow: 2px 2px 0 var(--ink); }
+    .cn-btn .cn-badge{ width: 30px; height: 30px; font-size: 13px; }
+    .cn-btn-long{ display: none; }
+    .cn-btn-short{ display: inline; }
+
+    .cn-panel{
+      top: auto !important; left: 0 !important; right: 0; bottom: 0;
+      width: auto; max-height: 86vh; max-height: 86dvh;
+      border-radius: 26px 26px 0 0; border-bottom: 0;
+      box-shadow: 0 -6px 0 var(--ink);
+      padding: 8px 16px calc(18px + env(safe-area-inset-bottom));
+      animation: cn-rise .26s cubic-bezier(.2,.8,.3,1);
+    }
+    .cn-head{ flex-wrap: wrap; }
+    .cn-grab{ display: flex; justify-content: center; flex: 0 0 100%; margin: 2px 0 8px; }
+    .cn-grab::before{
+      content: ""; width: 44px; height: 5px; border-radius: 999px;
+      background: rgba(21,23,26,0.22);
+    }
+    .cn-h{ font-size: 22px; }
+    .cn-bar{ flex-basis: 72px; }
+    .cn-count{ font-size: 14.5px; }
+    .cn-list, .cn-list.cn-chapters{ grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; gap: 4px; }
+    .cn-item{ font-size: 16px; min-height: 54px; }
+    .cn-about{
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin: 16px 0 0; min-height: 48px; border-radius: 999px;
+      border: 2px solid var(--ink); background: var(--bg-deep);
+      color: var(--ink); font-weight: 700; font-size: 15.5px; text-decoration: none;
+    }
+  }
+  @media (max-width: 359px){
+    .cn-btn{ padding-right: 8px; }
+    .cn-btn-short{ display: none; }
+  }
+  .cn-lock, .cn-lock body{ overflow: hidden !important; }
+  @media (prefers-reduced-motion: reduce){
+    .cn-panel, .cn-backdrop, .cn-btn.cn-bump .cn-badge{ animation: none !important; }
+    .cn-btn, .cn-caret, .cn-fill{ transition: none; }
+  }
 </style>
 <script src="assets/stats.js" defer></script>
 </head>
@@ -3068,7 +3243,7 @@
         <p class="info-callout-kicker"><span class="emoji">🧭</span> So benutzt du diese Website</p>
         <p>Du kannst diese Website ganz allein erkunden: scrollen, tippen, ausprobieren. Noch schöner ist es mit einem Erwachsenen daneben – mit einem Elternteil, mit jemandem, der auf dich aufpasst, oder mit deiner Lehrerin oder deinem Lehrer. Ein paar Fragen hier drin sind ziemlich groß, und über große Fragen redet man besser gemeinsam.</p>
         <p>Alle schwierigen Wörter werden erklärt. Wenn unter einem Wort eine gepunktete Linie steht, tippe es an – dann erscheint eine kleine Karte und sagt dir, was es bedeutet.</p>
-        <p>Wenn du direkt zu einem Kapitel springen willst, klicke oben auf die Zahlen.</p>
+        <p>Wenn du direkt zu einem Kapitel springen willst, tippe oben auf den Knopf <strong>Kapitel</strong>.</p>
         <p>Diese Website ist für alle kostenlos.</p>
       </div>
     </div>
@@ -7593,6 +7768,253 @@
   } else { visible = true; go(); }
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) go(); });
   drawBoth();
+})();
+</script>
+<script>
+/* GR4AI Kapitel-Menü. Liest Nummer, Titel und Farbe jedes Kapitels aus der
+   Seite selbst, damit derselbe Block in allen sechs Sprachen läuft. Nur die
+   Texte des Menüs stehen hier. Gemerkt wird nur, welche Kapitel schon
+   besucht wurden — in diesem Browser, nirgendwo sonst. */
+(function(){
+  "use strict";
+  var menu = document.querySelector("header.site .menu");
+  var strip = menu && menu.querySelector(".chapter-links");
+  if(!menu || !strip) return;
+
+  var STR = {
+    en: { btn:"Chapters", h:"Pick a chapter", none:"Where shall we go?",
+          some:"You’ve explored {n} of {t} chapters", all:"Wow, you’ve explored all {t} chapters!",
+          here:"You are here", seen:"visited", extras:"Extras", close:"Close",
+          ch4:"How computers work" },
+    de: { btn:"Kapitel", h:"Wähle ein Kapitel", none:"Wohin geht’s?",
+          some:"Du hast {n} von {t} Kapiteln entdeckt", all:"Wow, du hast alle {t} Kapitel entdeckt!",
+          here:"Du bist hier", seen:"schon besucht", extras:"Extras", close:"Schließen",
+          ch4:"Wie Computer funktionieren" },
+    fr: { btn:"Chapitres", h:"Choisis un chapitre", none:"Où veux-tu aller ?",
+          some:"Tu as exploré {n} chapitres sur {t}", all:"Bravo, tu as exploré les {t} chapitres !",
+          here:"Tu es ici", seen:"déjà visité", extras:"Bonus", close:"Fermer",
+          ch4:"Comment marchent les ordinateurs" },
+    es: { btn:"Capítulos", h:"Elige un capítulo", none:"¿Adónde vamos?",
+          some:"Has explorado {n} de {t} capítulos", all:"¡Genial, has explorado los {t} capítulos!",
+          here:"Estás aquí", seen:"ya visitado", extras:"Extras", close:"Cerrar",
+          ch4:"Cómo funcionan las computadoras" },
+    pt: { btn:"Capítulos", h:"Escolha um capítulo", none:"Para onde vamos?",
+          some:"Você explorou {n} de {t} capítulos", all:"Uau, você explorou todos os {t} capítulos!",
+          here:"Você está aqui", seen:"já visitado", extras:"Extras", close:"Fechar",
+          ch4:"Como os computadores funcionam" },
+    el: { btn:"Κεφάλαια", h:"Διάλεξε ένα κεφάλαιο", none:"Πού θέλεις να πάμε;",
+          some:"Εξερεύνησες {n} από τα {t} κεφάλαια", all:"Μπράβο, εξερεύνησες και τα {t} κεφάλαια!",
+          here:"Είσαι εδώ", seen:"το έχεις δει", extras:"Επιπλέον", close:"Κλείσιμο",
+          ch4:"Πώς λειτουργούν οι υπολογιστές" }
+  };
+  var lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+  var T = STR[lang] || STR.en;
+
+  var KEY = "gr4ai-chapters";
+  var seen = {};
+  try { (JSON.parse(localStorage.getItem(KEY) || "[]") || []).forEach(function(id){ seen[id] = 1; }); } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(Object.keys(seen))); } catch(e){} }
+
+  function clean(s){ return (s || "").replace(/\s+/g, " ").trim(); }
+  function read(id, extra){
+    var sec = document.getElementById(id);
+    if(!sec) return null;
+    var num = sec.querySelector(".chapter-num");
+    var h = sec.querySelector(".chapter-intro h3") || sec.querySelector("h3");
+    var title = id === "ch4" ? T.ch4 : clean(h && h.textContent);
+    var color = getComputedStyle(sec).backgroundColor;
+    return { id: id, sec: sec, num: clean(num && num.textContent), title: title,
+             color: extra ? "var(--paper)" : color, extra: !!extra };
+  }
+
+  var chapters = [], extras = [];
+  for(var i = 1; i <= 15; i++){ var c = read("ch" + i); if(c) chapters.push(c); }
+  ["guide-gallery", "guide-final-quiz", "guide-glossary"].forEach(function(id){
+    var x = read(id, true); if(x) extras.push(x);
+  });
+  if(!chapters.length) return;
+  var all = chapters.concat(extras);
+  /* In Lesereihenfolge, damit „wo bin ich“ stimmt: die Galerie steht zwischen 5 und 6. */
+  var ordered = all.slice().sort(function(a, b){
+    return a.sec.compareDocumentPosition(b.sec) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  });
+
+  /* ---- Knopf ---- */
+  var CARET = '<svg class="cn-caret" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "cn-btn";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "cn-panel");
+  btn.innerHTML = '<span class="cn-badge" aria-hidden="true"></span>' +
+    '<span class="cn-btn-text cn-btn-long"></span><span class="cn-btn-text cn-btn-short"></span>' + CARET;
+  var bBadge = btn.querySelector(".cn-badge"), bLong = btn.querySelector(".cn-btn-long");
+  btn.querySelector(".cn-btn-short").textContent = T.btn;
+  strip.parentNode.insertBefore(btn, strip.nextSibling);
+
+  /* ---- Liste ---- */
+  var backdrop = document.createElement("div");
+  backdrop.className = "cn-backdrop";
+  backdrop.hidden = true;
+
+  var panel = document.createElement("nav");
+  panel.className = "cn-panel";
+  panel.id = "cn-panel";
+  panel.hidden = true;
+  panel.setAttribute("aria-label", T.btn);
+  panel.innerHTML =
+    '<div class="cn-head"><span class="cn-grab" aria-hidden="true"></span>' +
+      '<p class="cn-h"></p><button type="button" class="cn-x">✕</button></div>' +
+    '<div class="cn-progress"><span class="cn-bar" aria-hidden="true"><span class="cn-fill"></span></span><p class="cn-count"></p></div>' +
+    '<ol class="cn-list cn-chapters"></ol>';
+  panel.querySelector(".cn-h").textContent = T.h;
+  var xBtn = panel.querySelector(".cn-x");
+  xBtn.setAttribute("aria-label", T.close);
+  var countEl = panel.querySelector(".cn-count"), fillEl = panel.querySelector(".cn-fill");
+
+  function item(c){
+    var li = document.createElement("li");
+    var a = document.createElement("a");
+    a.className = "cn-item";
+    a.href = "#" + c.id;
+    a.innerHTML = '<span class="cn-badge" aria-hidden="true"></span><span class="cn-t"></span>' +
+      '<span class="cn-tick" aria-hidden="true">✓</span><span class="cn-here"></span>';
+    a.querySelector(".cn-badge").textContent = c.num;
+    a.querySelector(".cn-badge").style.setProperty("--cn-c", c.color);
+    a.querySelector(".cn-t").textContent = c.title;
+    a.querySelector(".cn-here").textContent = T.here;
+    li.appendChild(a);
+    c.link = a;
+    return li;
+  }
+  var olCh = panel.querySelector(".cn-chapters");
+  chapters.forEach(function(c){ olCh.appendChild(item(c)); });
+  olCh.style.gridTemplateRows = "repeat(" + Math.ceil(chapters.length / 2) + ", auto)";
+  if(extras.length){
+    var g = document.createElement("p");
+    g.className = "cn-group";
+    g.textContent = T.extras;
+    panel.appendChild(g);
+    var ulX = document.createElement("ul");
+    ulX.className = "cn-list";
+    extras.forEach(function(c){ ulX.appendChild(item(c)); });
+    panel.appendChild(ulX);
+  }
+  var back = menu.querySelector("a.back");
+  if(back){
+    var ab = document.createElement("a");
+    ab.className = "cn-about";
+    ab.href = back.getAttribute("href");
+    ab.textContent = clean(back.textContent) + " →";
+    panel.appendChild(ab);
+  }
+  document.body.appendChild(backdrop);
+  document.body.appendChild(panel);
+  document.documentElement.classList.add("cn-ready");
+
+  /* ---- Wo bin ich, was war ich schon ---- */
+  var current, dwell = 0;   /* undefined, damit der erste Aufruf auch „kein Kapitel“ zeichnet */
+
+  function renderSeen(){
+    var n = chapters.filter(function(c){ return seen[c.id]; }).length, t = chapters.length;
+    countEl.textContent = (n === 0 ? T.none : n >= t ? T.all : T.some).replace("{n}", n).replace("{t}", t);
+    fillEl.style.width = Math.round(n / t * 100) + "%";
+    fillEl.classList.toggle("is-full", n >= t);
+    all.forEach(function(c){
+      c.link.classList.toggle("is-seen", !!seen[c.id]);
+      c.link.setAttribute("aria-label", c.num.replace(/^0/, "") + " " + c.title + (seen[c.id] ? " (" + T.seen + ")" : ""));
+    });
+  }
+
+  function setCurrent(c){
+    if(c === current) return;
+    var had = current;
+    current = c;
+    all.forEach(function(x){
+      if(x === c) x.link.setAttribute("aria-current", "location");
+      else x.link.removeAttribute("aria-current");
+    });
+    bBadge.textContent = c ? c.num : "📚";
+    bBadge.style.setProperty("--cn-c", c ? c.color : "var(--gold)");
+    bLong.textContent = c ? c.title : T.btn;
+    btn.setAttribute("aria-label", T.btn + (c ? ": " + c.title : ""));
+    if(had && c){
+      btn.classList.remove("cn-bump"); void btn.offsetWidth; btn.classList.add("cn-bump");
+    }
+    clearTimeout(dwell);
+    /* Erst nach kurzem Verweilen als besucht zählen, sonst hakt ein Sprung
+       von 1 nach 15 alles dazwischen ab. */
+    if(c && !seen[c.id]) dwell = setTimeout(function(){ seen[c.id] = 1; save(); renderSeen(); }, 1500);
+  }
+
+  function update(){
+    var markerY = window.innerHeight * 0.35, cur = null;
+    ordered.forEach(function(c){ if(c.sec.getBoundingClientRect().top <= markerY) cur = c; });
+    setCurrent(cur);
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function(){
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(function(){ ticking = false; update(); });
+  }, { passive: true });
+  window.addEventListener("resize", function(){ update(); if(!panel.hidden) place(); });
+  renderSeen();
+  update();
+
+  /* ---- Öffnen und schließen ---- */
+  var phone = window.matchMedia("(max-width: 760px)");
+
+  function place(){
+    if(phone.matches){ panel.style.top = ""; panel.style.left = ""; return; }
+    var head = document.querySelector("header.site").getBoundingClientRect();
+    var r = btn.getBoundingClientRect(), w = panel.offsetWidth;
+    panel.style.top = Math.round(head.bottom + 10) + "px";
+    panel.style.left = Math.round(Math.max(16, Math.min(r.left - 8, window.innerWidth - w - 16))) + "px";
+    panel.style.maxHeight = Math.round(window.innerHeight - head.bottom - 26) + "px";
+  }
+
+  function open(){
+    panel.hidden = false;
+    backdrop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    place();
+    if(phone.matches) document.documentElement.classList.add("cn-lock");
+    var target = (current && current.link) || chapters[0].link;
+    if(current) target.scrollIntoView({ block: "nearest" });
+    try { target.focus({ preventScroll: true }); } catch(e){ target.focus(); }
+  }
+  function close(returnFocus){
+    if(panel.hidden) return;
+    panel.hidden = true;
+    backdrop.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    document.documentElement.classList.remove("cn-lock");
+    if(returnFocus) btn.focus();
+  }
+
+  btn.addEventListener("click", function(){ panel.hidden ? open() : close(true); });
+  xBtn.addEventListener("click", function(){ close(true); });
+  backdrop.addEventListener("click", function(){ close(false); });
+  panel.addEventListener("click", function(e){
+    var a = e.target.closest && e.target.closest("a.cn-item");
+    if(a) close(false);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !panel.hidden){ e.preventDefault(); close(true); }
+  });
+  panel.addEventListener("focusout", function(e){
+    var to = e.relatedTarget;
+    if(to && !panel.contains(to) && to !== btn) close(false);
+  });
+  /* Pfeiltasten wandern durch die Liste. */
+  panel.addEventListener("keydown", function(e){
+    if(e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var links = all.map(function(c){ return c.link; });
+    var i = links.indexOf(document.activeElement);
+    if(i < 0) return;
+    e.preventDefault();
+    links[(i + (e.key === "ArrowDown" ? 1 : links.length - 1)) % links.length].focus();
+  });
 })();
 </script>
 </body>
