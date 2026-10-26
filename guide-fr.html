@@ -3108,6 +3108,123 @@
     .cn-panel, .cn-backdrop, .cn-btn.cn-bump .cn-badge{ animation: none !important; }
     .cn-btn, .cn-caret, .cn-fill{ transition: none; }
   }
+
+  /* ---------- Die Freunde als Kartenstapel (gd-*) ----------
+     Statt acht Karten nebeneinander liegt ein Stapel: wischen oder ziehen
+     blättert weiter, die Gesichter darunter springen direkt zu einem Kind.
+     Jede Karte zeigt, in welchen Kapiteln man das Kind wiedertrifft. Ohne
+     JavaScript bleibt das Raster stehen. */
+  .gd-ready .gang-grid{ display: none; }
+  .gd{
+    margin: 36px auto 0;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .gd-stage{
+    display: flex; align-items: center; justify-content: center; gap: 22px;
+    width: 100%;
+  }
+  .gd-deck{
+    position: relative;
+    display: grid;
+    width: min(360px, 100%);
+    outline: none;
+  }
+  .gd-deck:focus-visible{ outline: 3px solid var(--coral); outline-offset: 10px; border-radius: 20px; }
+  .gd .gang-card{
+    grid-area: 1 / 1;
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 var(--ink);
+    display: flex; flex-direction: column;
+    user-select: none; -webkit-user-select: none;
+    touch-action: pan-y;
+    transition: transform .38s cubic-bezier(.2,.8,.25,1), opacity .3s ease;
+    will-change: transform;
+  }
+  .gd .gang-card img{ -webkit-user-drag: none; pointer-events: none; }
+  .gd .gang-card:hover img{ transform: none; }
+  .gd .gang-card[data-pos="0"]{ z-index: 10; cursor: grab; }
+  .gd .gang-card.is-drag{ cursor: grabbing; transition: none; }
+  .gd .gang-card[data-pos="1"]{ z-index: 9; transform: translate(16px, 12px) rotate(4deg) scale(.96); }
+  .gd .gang-card[data-pos="2"]{ z-index: 8; transform: translate(-16px, 20px) rotate(-4deg) scale(.92); }
+  .gd .gang-card[data-pos="hide"]{ z-index: 1; opacity: 0; transform: translate(0, 20px) scale(.9); pointer-events: none; }
+  .gd .gang-card:not([data-pos="0"]){ pointer-events: none; }
+  .gd .gang-card:not([data-pos="0"]) .gd-chips{ visibility: hidden; }
+  .gd .gang-tag{ font-size: 19px; padding: 8px 10px; }
+  .gd .gang-card p{ font-size: 16px; line-height: 1.4; padding: 12px 16px 6px; color: var(--ink); }
+  .gd-chips{
+    margin-top: auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 12px 16px;
+    font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+  }
+  .gd-chips > span{ flex-basis: 100%; text-align: center; }
+  .gd-chips a{
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--gd-c, var(--gold)); color: var(--ink);
+    border: 2px solid var(--ink);
+    font: 900 13.5px/1 "Fraunces", Georgia, serif; text-decoration: none;
+    transition: transform .12s ease;
+  }
+  .gd-chips a:hover{ transform: translateY(-2px) rotate(-6deg); }
+  .gd-chips a:focus-visible{ outline: 3px solid var(--coral); outline-offset: 2px; }
+
+  .gd-arrow{
+    flex: none; width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--paper); color: var(--ink);
+    border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .gd-arrow svg{ width: 22px; height: 22px; }
+  .gd-arrow:hover{ background: var(--gold); }
+  .gd-arrow:active{ transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .gd-arrow:focus-visible{ outline: 3px solid var(--coral); outline-offset: 3px; }
+
+  .gd-faces{ display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+  .gd-face{
+    width: 48px; height: 48px; padding: 0; border-radius: 50%; overflow: hidden;
+    border: 3px solid var(--gd-c, var(--paper)); background: var(--paper);
+    box-shadow: 0 0 0 2px var(--ink);
+    cursor: pointer; opacity: .62;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .gd-face img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gd-face:hover{ opacity: 1; transform: translateY(-2px); }
+  .gd-face[aria-current="true"]{ opacity: 1; transform: scale(1.18); box-shadow: 0 0 0 2px var(--ink), 3px 3px 0 2px var(--ink); }
+  .gd-face:focus-visible{ outline: 3px solid var(--coral); outline-offset: 3px; }
+  .gd-hint{ margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink-soft); }
+  .gd-hint b{ color: var(--ink); }
+  .gd-sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Beim ersten Anblick wackelt die oberste Karte einmal: man kann sie bewegen. */
+  .gd .gang-card.gd-nudge{ animation: gd-nudge 1.1s ease .2s 1; }
+  @keyframes gd-nudge{
+    0%, 100%{ transform: none; }
+    30%{ transform: translateX(-26px) rotate(-5deg); }
+    60%{ transform: translateX(14px) rotate(3deg); }
+  }
+
+  @media (max-width: 760px){
+    .gd{ margin-top: 28px; gap: 14px; }
+    .gd-stage{ gap: 0; }
+    .gd-deck{ width: min(300px, calc(100% - 28px)); }
+    .gd-stage .gd-arrow{ display: none; }
+    .gd-nav{ display: flex; align-items: center; gap: 16px; }
+    .gd .gang-card p{ font-size: 15.5px; }
+    .gd-face{ width: 34px; height: 34px; border-width: 2px; }
+    .gd-faces{ gap: 6px; flex-wrap: nowrap; }
+  }
+  @media (max-width: 374px){
+    .gd-face{ width: 29px; height: 29px; }
+    .gd-faces{ gap: 4px; }
+  }
+  @media (min-width: 761px){ .gd-nav .gd-arrow{ display: none; } .gd-nav{ display: flex; } }
+  @media (prefers-reduced-motion: reduce){
+    .gd .gang-card, .gd-face, .gd-chips a{ transition: none; }
+    .gd .gang-card.gd-nudge{ animation: none; }
+  }
 </style>
 <script src="assets/stats.js" defer></script>
 </head>
@@ -8019,6 +8136,243 @@
     e.preventDefault();
     links[(i + (e.key === "ArrowDown" ? 1 : links.length - 1)) % links.length].focus();
   });
+})();
+</script>
+<script>
+/* GR4AI Freunde-Stapel. Nimmt die acht Karten aus .gang-grid und legt sie
+   als Stapel, der sich wischen, ziehen, per Pfeil oder Gesicht blättern
+   lässt. Die Kapitel, in denen ein Kind auftaucht, liest das Skript aus der
+   Seite: wo sein Foto in einem Kapitel steht. */
+(function(){
+  "use strict";
+  var grid = document.querySelector(".gang .gang-grid");
+  if(!grid) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll(".gang-card"));
+  if(cards.length < 2) return;
+
+  var STR = {
+    en: { find:"Find me in chapter", finds:"Find me in chapters", hint:"Swipe to meet everyone", prev:"Back", next:"Next", of:"of" },
+    de: { find:"Du triffst mich in Kapitel", finds:"Du triffst mich in den Kapiteln", hint:"Wische, um alle kennenzulernen", prev:"Zurück", next:"Weiter", of:"von" },
+    fr: { find:"Retrouve-moi au chapitre", finds:"Retrouve-moi aux chapitres", hint:"Fais glisser pour rencontrer tout le monde", prev:"Précédent", next:"Suivant", of:"sur" },
+    es: { find:"Encuéntrame en el capítulo", finds:"Encuéntrame en los capítulos", hint:"Desliza para conocer a todos", prev:"Anterior", next:"Siguiente", of:"de" },
+    pt: { find:"Me encontre no capítulo", finds:"Me encontre nos capítulos", hint:"Deslize para conhecer todo mundo", prev:"Anterior", next:"Próximo", of:"de" },
+    el: { find:"Θα με βρεις στο κεφάλαιο", finds:"Θα με βρεις στα κεφάλαια", hint:"Σύρε για να τους γνωρίσεις όλους", prev:"Προηγούμενο", next:"Επόμενο", of:"από" }
+  };
+  var lang = (document.documentElement.lang || "en").slice(0, 2).toLowerCase();
+  var T = STR[lang] || STR.en;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var n = cards.length, cur = 0;
+
+  /* ---- Wo trifft man wen ---- */
+  var people = cards.map(function(card){
+    var img = card.querySelector("img"), tag = card.querySelector(".gang-tag");
+    var src = img ? img.getAttribute("src") : "";
+    var key = (src.match(/gang-([a-z]+)\./) || [])[1] || "";
+    var color = tag ? getComputedStyle(tag).backgroundColor : "";
+    var chaps = [], seen = {};
+    if(key){
+      document.querySelectorAll('section[id^="ch"] img[src*="gang-' + key + '."], section[id^="ch"] img[src*="' + key + '-quiz."]').forEach(function(im){
+        var sec = im.closest('section[id^="ch"]');
+        if(sec && !seen[sec.id]){ seen[sec.id] = 1; chaps.push(sec); }
+      });
+    }
+    return { card: card, name: tag ? tag.textContent.trim() : "", img: src, color: color, chaps: chaps };
+  });
+
+  /* ---- Aufbau ---- */
+  var CHEV = function(d){ return '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="' + (d < 0 ? "M14 4 7 11l7 7" : "M8 4l7 7-7 7") + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+  function arrow(d){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "gd-arrow";
+    b.setAttribute("aria-label", d < 0 ? T.prev : T.next);
+    b.innerHTML = CHEV(d);
+    b.addEventListener("click", function(){ go(d, true); });
+    return b;
+  }
+
+  var root = document.createElement("div");
+  root.className = "gd";
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-roledescription", "carousel");
+  var h2 = grid.parentNode.querySelector("h2");
+  if(h2){ if(!h2.id) h2.id = "gang-title"; root.setAttribute("aria-labelledby", h2.id); }
+
+  var stage = document.createElement("div"); stage.className = "gd-stage";
+  var deck = document.createElement("div"); deck.className = "gd-deck"; deck.tabIndex = 0;
+  stage.appendChild(arrow(-1)); stage.appendChild(deck); stage.appendChild(arrow(1));
+
+  var nav = document.createElement("div"); nav.className = "gd-nav";
+  var count = document.createElement("p"); count.className = "gd-hint"; count.setAttribute("aria-hidden", "true");
+  nav.appendChild(arrow(-1)); nav.appendChild(count); nav.appendChild(arrow(1));
+
+  var faces = document.createElement("div"); faces.className = "gd-faces";
+  var hint = document.createElement("p"); hint.className = "gd-hint"; hint.textContent = "👆 " + T.hint;
+  var live = document.createElement("p"); live.className = "gd-sr"; live.setAttribute("aria-live", "polite");
+
+  people.forEach(function(p, i){
+    var card = p.card;
+    card.setAttribute("role", "group");
+    card.setAttribute("aria-roledescription", "slide");
+    card.setAttribute("aria-label", p.name + ", " + (i + 1) + " " + T.of + " " + n);
+    if(p.chaps.length){
+      var row = document.createElement("div"); row.className = "gd-chips";
+      var lbl = document.createElement("span");
+      lbl.textContent = p.chaps.length > 1 ? T.finds : T.find;
+      row.appendChild(lbl);
+      p.chaps.forEach(function(sec){
+        var a = document.createElement("a");
+        var num = sec.querySelector(".chapter-num");
+        a.href = "#" + sec.id;
+        a.textContent = num ? num.textContent.trim().replace(/^0/, "") : sec.id.replace("ch", "");
+        a.style.setProperty("--gd-c", getComputedStyle(sec).backgroundColor);
+        a.draggable = false;
+        row.appendChild(a);
+      });
+      card.appendChild(row);
+    }
+    deck.appendChild(card);
+
+    var f = document.createElement("button");
+    f.type = "button"; f.className = "gd-face";
+    f.setAttribute("aria-label", p.name);
+    f.style.setProperty("--gd-c", p.color);
+    f.innerHTML = '<img alt="" loading="lazy" decoding="async">';
+    f.querySelector("img").src = p.img;
+    f.addEventListener("click", function(){ jump(i); });
+    faces.appendChild(f);
+    p.face = f;
+  });
+
+  root.appendChild(stage); root.appendChild(nav); root.appendChild(faces); root.appendChild(hint); root.appendChild(live);
+  grid.parentNode.insertBefore(root, grid.nextSibling);
+  document.documentElement.classList.add("gd-ready");
+
+  /* ---- Stapel zeichnen ---- */
+  function layout(){
+    people.forEach(function(p, i){
+      var pos = (i - cur + n) % n;
+      p.card.setAttribute("data-pos", pos < 3 ? String(pos) : "hide");
+      p.card.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
+      p.card.querySelectorAll("a").forEach(function(a){ a.tabIndex = pos === 0 ? 0 : -1; });
+      if(pos === 0) p.face.setAttribute("aria-current", "true"); else p.face.removeAttribute("aria-current");
+    });
+    count.innerHTML = "<b>" + (cur + 1) + "</b> / " + n;
+  }
+  function announce(){ var p = people[cur]; live.textContent = p.name + ". " + (p.card.querySelector("p") || {}).textContent; }
+
+  var busy = false;
+  function flyOut(card, dir, done){
+    if(reduce){ done(); return; }
+    card.style.transition = "transform .3s ease-in, opacity .3s ease-in";
+    card.style.transform = "translateX(" + (dir * 130) + "%) rotate(" + (dir * 18) + "deg)";
+    card.style.opacity = "0";
+    setTimeout(function(){
+      card.style.transition = "none";
+      done();
+      card.style.transform = ""; card.style.opacity = "";
+      void card.offsetWidth;
+      card.style.transition = "";
+    }, 300);
+  }
+  function flyIn(card, dir){
+    if(reduce) return;
+    card.style.transition = "none";
+    card.style.transform = "translateX(" + (dir * 130) + "%) rotate(" + (dir * 18) + "deg)";
+    card.style.opacity = "0";
+    void card.offsetWidth;
+    card.style.transition = "";
+    card.style.transform = ""; card.style.opacity = "";
+  }
+  function touched(){ if(hint.parentNode){ hint.style.visibility = "hidden"; } }
+
+  /* d = +1: nächste Karte (die oberste fliegt nach links weg),
+     d = -1: vorige Karte (sie fliegt von rechts herein). */
+  function go(d, fromButton, fromDrag){
+    if(busy) return;
+    touched();
+    var top = people[cur].card;
+    if(d > 0){
+      busy = true;
+      flyOut(top, fromDrag || -1, function(){ cur = (cur + 1) % n; layout(); announce(); busy = false; });
+    } else {
+      if(fromDrag){
+        busy = true;
+        flyOut(top, fromDrag, function(){ cur = (cur - 1 + n) % n; layout(); announce(); busy = false; });
+      } else {
+        cur = (cur - 1 + n) % n; layout(); flyIn(people[cur].card, 1); announce();
+      }
+    }
+  }
+  function jump(i){
+    if(i === cur || busy) return;
+    touched();
+    cur = i; layout(); flyIn(people[cur].card, 1); announce();
+  }
+
+  /* ---- Ziehen und Wischen ---- */
+  var drag = null;
+  deck.addEventListener("pointerdown", function(e){
+    if(busy || (e.pointerType === "mouse" && e.button !== 0)) return;
+    var card = people[cur].card;
+    if(!card.contains(e.target)) return;
+    drag = { card: card, x0: e.clientX, y0: e.clientY, dx: 0, t0: Date.now(), id: e.pointerId, on: false };
+  });
+  deck.addEventListener("pointermove", function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if(!drag.on){
+      if(Math.abs(dx) < 6) return;
+      if(Math.abs(dy) > Math.abs(dx)){ drag = null; return; }  /* senkrecht: die Seite scrollt */
+      drag.on = true;
+      drag.card.classList.add("is-drag");
+      try { deck.setPointerCapture(e.pointerId); } catch(err){}
+    }
+    drag.dx = dx;
+    drag.card.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 16) + "deg)";
+  });
+  function end(e){
+    if(!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag; drag = null;
+    if(!d.on) return;
+    d.card.classList.remove("is-drag");
+    var fast = Math.abs(d.dx) / Math.max(1, Date.now() - d.t0) > 0.5;
+    if(Math.abs(d.dx) > 90 || (fast && Math.abs(d.dx) > 30)){
+      var dir = d.dx < 0 ? -1 : 1;
+      /* nach links = weiter, nach rechts = zurück */
+      go(dir < 0 ? 1 : -1, false, dir);
+    } else {
+      d.card.style.transform = "";
+    }
+    /* Ein Ziehen soll keinen Klick auf einen Kapitel-Link auslösen. */
+    function stop(ev){ ev.preventDefault(); ev.stopPropagation(); }
+    d.card.addEventListener("click", stop, { capture: true, once: true });
+    setTimeout(function(){ d.card.removeEventListener("click", stop, { capture: true }); }, 80);
+  }
+  deck.addEventListener("pointerup", end);
+  deck.addEventListener("pointercancel", function(e){
+    if(drag && drag.on){ drag.card.classList.remove("is-drag"); drag.card.style.transform = ""; }
+    drag = null;
+  });
+  deck.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight"){ e.preventDefault(); go(1, true); }
+    else if(e.key === "ArrowLeft"){ e.preventDefault(); go(-1, true); }
+  });
+
+  layout();
+
+  /* ---- Einmal wackeln, wenn der Stapel ins Bild kommt ---- */
+  if(!reduce && "IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return;
+        io.disconnect();
+        var c = people[cur].card;
+        c.classList.add("gd-nudge");
+        c.addEventListener("animationend", function(){ c.classList.remove("gd-nudge"); }, { once: true });
+      });
+    }, { threshold: 0.6 });
+    io.observe(deck);
+  }
 })();
 </script>
 </body>
