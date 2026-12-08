@@ -6,7 +6,44 @@
     "location": "UAE/UK",
     "language": "en",
     "featured": true,
-    "date_added": "2026-10-23"
+    "date_added": "2026-10-23",
+    "translations": {
+      "de": {
+        "role": "Mutter von zwei Jungen",
+        "location": "VAE/Großbritannien",
+        "quote": "Was für ein wunderbares Buch! 🤍\n\nEine tolle Möglichkeit, Kindern eine Fähigkeit näherzubringen, die sie in Zukunft brauchen werden. Ich mag sehr, wie leicht sich das Buch lesen und verstehen lässt, ohne zu wortreich oder kompliziert zu sein. Die Geschichten der Figuren und die Animationen fesseln, und mir gefällt sehr, wie KI mit Beispielen aus dem echten Leben verbunden und mit menschlichen Fähigkeiten verglichen wird, zum Beispiel Prozessor und Gehirn! Die Erklärungen zum Aufklappen und die Quizze sind eine schöne Idee. Meine Kinder mit 7 und 9 würden das ganz bestimmt gern lesen!"
+      },
+      "fr": {
+        "role": "Maman de deux garçons",
+        "location": "Émirats arabes unis/Royaume-Uni",
+        "quote": "Quel livre merveilleux ! 🤍\n\nUne excellente façon de faire découvrir aux enfants une compétence dont ils auront besoin à l’avenir. J’adore la facilité avec laquelle le livre se lit et se comprend, sans être trop bavard ni compliqué. Les histoires des personnages et les animations sont captivantes, et j’aime beaucoup la façon dont il relie l’IA à des exemples de la vie réelle et la compare aux capacités humaines, par exemple le processeur et le cerveau ! Les explications qui s’ouvrent et les quiz sont une jolie touche. Mes enfants de 7 et 9 ans adoreraient le lire !"
+      },
+      "es": {
+        "role": "Madre de dos niños",
+        "location": "EAU/Reino Unido",
+        "quote": "¡Qué libro tan maravilloso! 🤍\n\nUna forma estupenda de acercar a los niños a una habilidad que necesitarán en el futuro. Me encanta lo fácil que es leer y entender el libro, sin exceso de texto ni complicaciones. Las historias de los personajes y las animaciones enganchan, y me gusta mucho cómo relaciona la IA con ejemplos de la vida real y la compara con las capacidades humanas, por ejemplo, ¡el procesador y el cerebro! Las explicaciones que se despliegan y los cuestionarios son un detalle precioso. ¡A mis hijos de 7 y 9 años seguro que les encantaría leerlo!"
+      },
+      "pt": {
+        "role": "Mãe de dois meninos",
+        "location": "EAU/Reino Unido",
+        "quote": "Que livro maravilhoso! 🤍\n\nUma ótima forma de apresentar às crianças uma habilidade de que elas vão precisar no futuro. Adoro como o livro é fácil de ler e de entender, sem ser prolixo nem complicado. As histórias dos personagens e as animações prendem a atenção, e gosto muito de como ele relaciona a IA com exemplos da vida real e a compara com as capacidades humanas, por exemplo, o processador e o cérebro! As explicações que se abrem e os quizzes são um toque encantador. Meus filhos de 7 e 9 anos com certeza iam adorar ler!"
+      },
+      "el": {
+        "role": "Μαμά δύο αγοριών",
+        "location": "ΗΑΕ/Ηνωμένο Βασίλειο",
+        "quote": "Τι υπέροχο βιβλίο! 🤍\n\nΈνας εξαιρετικός τρόπος να γνωρίσουν τα παιδιά μια δεξιότητα που θα χρειαστούν στο μέλλον. Μου αρέσει πολύ πόσο εύκολα διαβάζεται και κατανοείται το βιβλίο, χωρίς πολλά λόγια και χωρίς περιπλοκές. Οι ιστορίες των χαρακτήρων και τα κινούμενα σχέδια κρατούν το ενδιαφέρον, και μου αρέσει πολύ που συνδέει την Τεχνητή Νοημοσύνη με παραδείγματα από την πραγματική ζωή και τη συγκρίνει με τις ανθρώπινες ικανότητες, π.χ. τον επεξεργαστή με τον εγκέφαλο! Οι επεξηγήσεις που ανοίγουν και τα κουίζ είναι μια όμορφη πινελιά. Τα παιδιά μου, 7 και 9 ετών, σίγουρα θα απολάμβαναν να το διαβάσουν!"
+      },
+      "it": {
+        "role": "Mamma di due maschietti",
+        "location": "Emirati Arabi Uniti/Regno Unito",
+        "quote": "Che libro meraviglioso! 🤍\n\nUn ottimo modo per avvicinare i bambini a una competenza di cui avranno bisogno in futuro. Adoro quanto il libro sia facile da leggere e da capire, senza essere prolisso o complicato. La narrazione dei personaggi e le animazioni catturano l’attenzione, e mi piace molto come collega l’IA a esempi della vita reale e la confronta con le capacità umane, per esempio la CPU come il cervello! Le spiegazioni a comparsa e i quiz sono un tocco delizioso. I miei figli di 7 e 9 anni si divertirebbero di sicuro a leggerlo!"
+      },
+      "pl": {
+        "role": "Mama dwóch chłopców",
+        "location": "ZEA/Wielka Brytania",
+        "quote": "Co za wspaniała książka! 🤍\n\nŚwietny sposób, żeby wprowadzić dzieci w umiejętność, której będą potrzebować w przyszłości. Uwielbiam to, jak łatwo się ją czyta i rozumie, bez przegadania i zbędnych komplikacji. Postacie, sposób opowiadania i animacje wciągają, a bardzo podoba mi się, że AI zestawiono z przykładami z prawdziwego życia i porównano z ludzkimi umiejętnościami, np. CPU, czyli mózg! Wyskakujące objaśnienia i quizy to uroczy dodatek. Moi synowie, 7-latek i 9-latek, na pewno chętnie by ją przeczytali!"
+      }
+    }
   },
   {
     "quote": "What a brilliant resource for introducing children to the world of AI! The site is bright, colourful, and interactive, with a layout that's super easy to navigate. Instead of overwhelming children with wall-to-wall text, the information is broken down into quick, easy-to-read bites. The quizzes and questions sprinkled throughout are spot-on for locking in what they've just learned. The graphics and images are genuinely cool, children are going to love spending time on here.",
@@ -15,7 +52,49 @@
     "location": "London, UK",
     "language": "en",
     "featured": true,
-    "date_added": "2026-10-23"
+    "date_added": "2026-10-23",
+    "translations": {
+      "de": {
+        "name": "Herr Williams",
+        "role": "Lehrer in Year 5 und 6 (9 bis 11 Jahre)",
+        "location": "London, Großbritannien",
+        "quote": "Was für ein großartiges Angebot, um Kinder in die Welt der KI einzuführen! Die Seite ist hell, bunt und interaktiv, und man findet sich ganz leicht zurecht. Statt Kinder mit Textwüsten zu überfordern, sind die Informationen in kurze, leicht lesbare Häppchen aufgeteilt. Die Quizze und Fragen zwischendurch sind genau richtig, um das gerade Gelernte zu festigen. Die Grafiken und Bilder sind richtig cool, Kinder werden hier sehr gern Zeit verbringen."
+      },
+      "fr": {
+        "name": "M. Williams",
+        "role": "Enseignant en Year 5 et 6 (9 à 11 ans)",
+        "location": "Londres, Royaume-Uni",
+        "quote": "Quelle formidable ressource pour faire découvrir le monde de l’IA aux enfants ! Le site est lumineux, coloré et interactif, avec une mise en page très facile à parcourir. Au lieu de submerger les enfants de pavés de texte, l’information est découpée en petits morceaux rapides et faciles à lire. Les quiz et les questions semés tout au long sont parfaits pour ancrer ce qu’ils viennent d’apprendre. Les graphismes et les images sont vraiment sympas : les enfants vont adorer passer du temps ici."
+      },
+      "es": {
+        "name": "Sr. Williams",
+        "role": "Maestro de Year 5 y 6 (9 a 11 años)",
+        "location": "Londres, Reino Unido",
+        "quote": "¡Qué recurso tan genial para acercar a los niños al mundo de la IA! La web es luminosa, colorida e interactiva, y es facilísimo moverse por ella. En lugar de abrumar a los niños con muros de texto, la información se divide en trocitos rápidos y fáciles de leer. Los cuestionarios y las preguntas repartidos por todas partes vienen de maravilla para afianzar lo que acaban de aprender. Los gráficos y las imágenes son geniales de verdad: a los niños les va a encantar pasar tiempo aquí."
+      },
+      "pt": {
+        "name": "Sr. Williams",
+        "role": "Professor do Year 5 e 6 (9 a 11 anos)",
+        "location": "Londres, Reino Unido",
+        "quote": "Que recurso incrível para apresentar o mundo da IA às crianças! O site é vivo, colorido e interativo, com um layout superfácil de navegar. Em vez de sobrecarregar as crianças com paredes de texto, a informação vem dividida em pedacinhos rápidos e fáceis de ler. Os quizzes e as perguntas espalhados pelo caminho são perfeitos para fixar o que elas acabaram de aprender. Os gráficos e as imagens são muito legais: as crianças vão adorar passar um tempo aqui."
+      },
+      "el": {
+        "name": "κ. Williams",
+        "role": "Δάσκαλος στο Year 5 και 6 (9 έως 11 ετών)",
+        "location": "Λονδίνο, Ηνωμένο Βασίλειο",
+        "quote": "Τι εξαιρετικό εργαλείο για να γνωρίσουν τα παιδιά τον κόσμο της Τεχνητής Νοημοσύνης! Ο ιστότοπος είναι φωτεινός, πολύχρωμος και διαδραστικός, και βρίσκεις πολύ εύκολα τον δρόμο σου. Αντί να κατακλύζει τα παιδιά με ατελείωτο κείμενο, χωρίζει τις πληροφορίες σε μικρά κομμάτια, σύντομα και ευκολοδιάβαστα. Τα κουίζ και οι ερωτήσεις σε όλη τη διαδρομή είναι ιδανικά για να εμπεδώσουν όσα μόλις έμαθαν. Τα γραφικά και οι εικόνες είναι πραγματικά τέλεια: τα παιδιά θα λατρέψουν να περνούν χρόνο εδώ."
+      },
+      "it": {
+        "role": "Insegnante nelle classi Year 5 e Year 6",
+        "location": "Londra, Regno Unito",
+        "quote": "Che risorsa fantastica per far conoscere ai bambini il mondo dell’IA! Il sito è vivace, colorato e interattivo, con una struttura facilissima da navigare. Invece di sommergere i bambini sotto muri di testo, le informazioni sono suddivise in piccoli bocconi, veloci e facili da leggere. I quiz e le domande disseminati qua e là sono perfetti per fissare quello che hanno appena imparato. La grafica e le immagini sono davvero forti: ai bambini piacerà tantissimo passare del tempo qui."
+      },
+      "pl": {
+        "role": "Nauczyciel w klasach 5 i 6",
+        "location": "Londyn, Wielka Brytania",
+        "quote": "Co za genialne narzędzie, żeby wprowadzić dzieci w świat AI! Strona jest jasna, kolorowa i interaktywna, a do tego bardzo łatwo się po niej poruszać. Zamiast przytłaczać dzieci ścianą tekstu, informacje podzielono na krótkie porcje, które szybko się czyta. Quizy i pytania rozsiane po całej książce świetnie utrwalają to, czego dzieci właśnie się nauczyły. Grafiki i obrazki są naprawdę super, dzieci będą uwielbiały tu zaglądać."
+      }
+    }
   },
   {
     "quote": "It does a fantastic job of covering all the big questions while making AI chat feel totally accessible for young minds. Best of all, it doesn't just hype up the cool stuff, it highlights the positives while opening up essential conversations that parents and teachers need to talk about.",
@@ -24,15 +103,94 @@
     "location": "London, UK",
     "language": "en",
     "featured": true,
-    "date_added": "2026-10-23"
+    "date_added": "2026-10-23",
+    "translations": {
+      "de": {
+        "role": "Rosies Papa",
+        "location": "London, Großbritannien",
+        "quote": "Es greift auf fantastische Weise all die großen Fragen auf und macht das Gespräch über KI für junge Köpfe ganz leicht zugänglich. Das Beste: Es feiert nicht nur die coolen Sachen, sondern zeigt das Positive und eröffnet zugleich wichtige Gespräche, die Eltern und Lehrkräfte führen müssen."
+      },
+      "fr": {
+        "role": "Papa de Rosie",
+        "location": "Londres, Royaume-Uni",
+        "quote": "Il aborde formidablement toutes les grandes questions tout en rendant les discussions sur l’IA vraiment accessibles aux jeunes esprits. Le meilleur : il ne se contente pas de vanter ce qui est cool, il met en avant le positif tout en ouvrant des conversations essentielles que parents et enseignants doivent avoir."
+      },
+      "es": {
+        "role": "Padre de Rosie",
+        "location": "Londres, Reino Unido",
+        "quote": "Hace un trabajo fantástico al tratar todas las grandes preguntas y consigue que hablar de IA resulte totalmente accesible para las mentes jóvenes. Lo mejor de todo: no se limita a ensalzar lo llamativo, sino que destaca lo positivo y abre a la vez conversaciones esenciales que padres y docentes necesitan tener."
+      },
+      "pt": {
+        "role": "Pai da Rosie",
+        "location": "Londres, Reino Unido",
+        "quote": "Ele faz um trabalho fantástico ao tratar de todas as grandes perguntas e torna a conversa sobre IA totalmente acessível para as mentes jovens. O melhor de tudo: não fica só exaltando as coisas legais; mostra o lado positivo e, ao mesmo tempo, abre conversas essenciais que pais e professores precisam ter."
+      },
+      "el": {
+        "role": "Ο μπαμπάς της Rosie",
+        "location": "Λονδίνο, Ηνωμένο Βασίλειο",
+        "quote": "Καλύπτει με φανταστικό τρόπο όλες τις μεγάλες ερωτήσεις και κάνει τη συζήτηση για την Τεχνητή Νοημοσύνη απόλυτα προσιτή στα νεαρά μυαλά. Και το καλύτερο: δεν εκθειάζει μόνο τα εντυπωσιακά, αλλά αναδεικνύει τα θετικά και ταυτόχρονα ανοίγει ουσιαστικές συζητήσεις που χρειάζεται να κάνουν γονείς και εκπαιδευτικοί."
+      },
+      "it": {
+        "role": "Papà di Rosie",
+        "location": "Londra, Regno Unito",
+        "quote": "Fa un lavoro fantastico: affronta tutte le grandi domande e rende il discorso sull’IA del tutto accessibile alle giovani menti. E soprattutto non si limita a esaltare gli aspetti più entusiasmanti: mette in luce quelli positivi e allo stesso tempo apre conversazioni essenziali che genitori e insegnanti devono affrontare."
+      },
+      "pl": {
+        "role": "Tata Rosie",
+        "location": "Londyn, Wielka Brytania",
+        "quote": "Książka świetnie odpowiada na wszystkie najważniejsze pytania, a rozmowa o AI staje się dzięki niej w pełni przystępna dla młodych umysłów. A co najlepsze, nie tylko zachwyca się efektownymi nowinkami: pokazuje dobre strony, a jednocześnie otwiera ważne rozmowy, które rodzice i nauczyciele muszą podjąć."
+      }
+    }
   },
   {
     "quote": "Having a discussion with my pupils and my 17 year old son about challenges of a modern era, I found out that although young people know how to use modern technology and of course AI, they face difficulties in understanding its function and sometimes its proper use. This amazing e-book has come to meet this need and the most important fact about it is that it achieves this goal in a way that makes it very interesting – I would say enticing – for kids and very easily used by adults, even if they are not so accustomed to what we call Artificial Intelligence. It helps them learn together with their children. Last but not least, it helps the reader make the distinction between real life and virtual - digital world, something that is absolutely necessary for the new generations, for kids who \"grow up in front of a screen\"…. As a teacher and a mother of a teenager, I want to thank everyone in this team for this pedagogical tool they provided us with.",
     "name": "Mrs Asimina Vatsitsi",
     "role": "Teacher in 4th grade of Primary School",
-    "location": "Pireaus, Greece",
+    "location": "Piraeus, Greece",
     "language": "en",
     "featured": true,
-    "date_added": "2026-10-23"
+    "date_added": "2026-10-23",
+    "translations": {
+      "de": {
+        "name": "Frau Asimina Vatsitsi",
+        "role": "Lehrerin einer 4. Grundschulklasse",
+        "location": "Piräus, Griechenland",
+        "quote": "Als ich mit meinen Schülerinnen und Schülern und meinem 17-jährigen Sohn über die Herausforderungen unserer modernen Zeit sprach, habe ich festgestellt: Junge Menschen wissen zwar, wie man moderne Technik und natürlich KI benutzt, aber es fällt ihnen schwer zu verstehen, wie sie funktioniert, und manchmal auch, wie man sie richtig einsetzt. Dieses wunderbare E-Book kommt genau diesem Bedarf entgegen, und das Wichtigste daran ist, dass es dieses Ziel auf eine Weise erreicht, die für Kinder sehr interessant – ich würde sagen verlockend – und für Erwachsene sehr leicht zu nutzen ist, selbst wenn sie mit dem, was wir Künstliche Intelligenz nennen, nicht so vertraut sind. Es hilft ihnen, gemeinsam mit ihren Kindern zu lernen. Und nicht zuletzt hilft es den Lesenden, zwischen dem echten Leben und der virtuellen, digitalen Welt zu unterscheiden, etwas, das für die neuen Generationen absolut notwendig ist, für Kinder, die „vor einem Bildschirm aufwachsen“ … Als Lehrerin und Mutter eines Teenagers möchte ich allen in diesem Team für dieses pädagogische Werkzeug danken, das sie uns geschenkt haben."
+      },
+      "fr": {
+        "name": "Mme Asimina Vatsitsi",
+        "role": "Enseignante en 4e année d’école primaire",
+        "location": "Le Pirée, Grèce",
+        "quote": "En discutant avec mes élèves et avec mon fils de 17 ans des défis de l’époque moderne, j’ai découvert que, même si les jeunes savent utiliser les technologies modernes et bien sûr l’IA, ils ont du mal à comprendre comment elle fonctionne et parfois comment bien l’utiliser. Ce merveilleux livre numérique vient répondre à ce besoin, et le plus important, c’est qu’il y parvient d’une manière très intéressante – je dirais même attirante – pour les enfants et très facile à utiliser pour les adultes, même s’ils ne sont pas très familiers de ce que l’on appelle l’intelligence artificielle. Il les aide à apprendre avec leurs enfants. Enfin et surtout, il aide le lecteur à faire la différence entre la vie réelle et le monde virtuel et numérique, ce qui est absolument nécessaire pour les nouvelles générations, pour des enfants qui « grandissent devant un écran »… En tant qu’enseignante et mère d’un adolescent, je tiens à remercier toute l’équipe pour cet outil pédagogique qu’elle nous a offert."
+      },
+      "es": {
+        "name": "Sra. Asimina Vatsitsi",
+        "role": "Maestra de 4.º de Primaria",
+        "location": "El Pireo, Grecia",
+        "quote": "Hablando con mis alumnos y con mi hijo de 17 años sobre los retos de la era moderna, descubrí que, aunque los jóvenes saben usar la tecnología moderna y, por supuesto, la IA, les cuesta entender cómo funciona y, a veces, cómo usarla bien. Este maravilloso libro digital viene a cubrir esa necesidad, y lo más importante es que lo consigue de una manera muy interesante –diría que atractiva– para los niños y muy fácil de usar para los adultos, aunque no estén muy familiarizados con lo que llamamos inteligencia artificial. Les ayuda a aprender junto con sus hijos. Por último, pero no menos importante, ayuda al lector a distinguir entre la vida real y el mundo virtual y digital, algo absolutamente necesario para las nuevas generaciones, para niños que «crecen delante de una pantalla»… Como maestra y madre de un adolescente, quiero dar las gracias a todo el equipo por esta herramienta pedagógica que nos han ofrecido."
+      },
+      "pt": {
+        "name": "Sra. Asimina Vatsitsi",
+        "role": "Professora do 4º ano do Ensino Fundamental",
+        "location": "Pireu, Grécia",
+        "quote": "Conversando com meus alunos e com meu filho de 17 anos sobre os desafios da era moderna, descobri que, embora os jovens saibam usar a tecnologia moderna e, claro, a IA, eles têm dificuldade em entender como ela funciona e, às vezes, como usá-la do jeito certo. Este livro digital incrível veio atender a essa necessidade, e o mais importante é que ele alcança esse objetivo de um jeito muito interessante – eu diria até cativante – para as crianças e muito fácil de usar para os adultos, mesmo que eles não estejam tão acostumados com o que chamamos de inteligência artificial. Ele os ajuda a aprender junto com os filhos. Por último, mas não menos importante, ajuda o leitor a distinguir a vida real do mundo virtual e digital, algo absolutamente necessário para as novas gerações, para crianças que “crescem na frente de uma tela”… Como professora e mãe de um adolescente, quero agradecer a toda a equipe por esta ferramenta pedagógica que nos ofereceu."
+      },
+      "el": {
+        "name": "κα Asimina Vatsitsi",
+        "role": "Δασκάλα της Δ΄ Δημοτικού",
+        "location": "Πειραιάς, Ελλάδα",
+        "quote": "Συζητώντας με τους μαθητές μου και με τον 17χρονο γιο μου για τις προκλήσεις της σύγχρονης εποχής, διαπίστωσα ότι, παρόλο που οι νέοι ξέρουν να χρησιμοποιούν τη σύγχρονη τεχνολογία και φυσικά την Τεχνητή Νοημοσύνη, δυσκολεύονται να κατανοήσουν πώς λειτουργεί και, κάποιες φορές, πώς να τη χρησιμοποιούν σωστά. Αυτό το υπέροχο ηλεκτρονικό βιβλίο έρχεται να καλύψει αυτή την ανάγκη, και το πιο σημαντικό είναι ότι το πετυχαίνει με τρόπο πολύ ενδιαφέροντα –θα έλεγα δελεαστικό– για τα παιδιά και πολύ εύχρηστο για τους ενήλικες, ακόμα κι αν δεν είναι τόσο εξοικειωμένοι με αυτό που ονομάζουμε Τεχνητή Νοημοσύνη. Τους βοηθά να μαθαίνουν μαζί με τα παιδιά τους. Τέλος, βοηθά τον αναγνώστη να ξεχωρίζει την πραγματική ζωή από τον εικονικό, ψηφιακό κόσμο, κάτι απολύτως απαραίτητο για τις νέες γενιές, για παιδιά που «μεγαλώνουν μπροστά σε μια οθόνη»… Ως εκπαιδευτικός και μητέρα ενός εφήβου, θέλω να ευχαριστήσω όλη την ομάδα για αυτό το παιδαγωγικό εργαλείο που μας χάρισε."
+      },
+      "it": {
+        "role": "Insegnante di quarta elementare",
+        "location": "Pireo, Grecia",
+        "quote": "Parlando con i miei alunni e con mio figlio di 17 anni delle sfide dell’epoca moderna, ho scoperto che, sebbene i giovani sappiano usare la tecnologia moderna e naturalmente l’IA, hanno difficoltà a capirne il funzionamento e a volte anche il corretto utilizzo. Questo straordinario e-book è nato proprio per rispondere a questa esigenza, e la cosa più importante è che raggiunge il suo obiettivo in un modo molto interessante (direi persino irresistibile) per i bambini e molto facile da usare per gli adulti, anche per chi non ha molta familiarità con quella che chiamiamo intelligenza artificiale. Aiuta gli adulti a imparare insieme ai loro figli. Infine, ma non meno importante, aiuta il lettore a distinguere tra la vita reale e il mondo virtuale e digitale, cosa assolutamente necessaria per le nuove generazioni, per i bambini che «crescono davanti a uno schermo»… Come insegnante e madre di un adolescente, desidero ringraziare tutti i membri di questo team per lo strumento pedagogico che ci hanno offerto."
+      },
+      "pl": {
+        "role": "Nauczycielka 4. klasy szkoły podstawowej",
+        "location": "Pireus, Grecja",
+        "quote": "Rozmawiając z moimi uczniami i moim 17-letnim synem o wyzwaniach współczesności, odkryłam, że choć młodzi ludzie umieją korzystać z nowoczesnych technologii, oczywiście także z AI, mają trudności ze zrozumieniem, jak one działają, a czasem także z tym, jak właściwie ich używać. Ta wspaniała e-książka odpowiada na tę potrzebę, a co najważniejsze, robi to w sposób bardzo ciekawy (powiedziałabym nawet: kuszący) dla dzieci i bardzo łatwy w użyciu dla dorosłych, nawet jeśli nie są oswojeni z tym, co nazywamy sztuczną inteligencją. Pomaga im uczyć się razem z dziećmi. I wreszcie, co nie mniej ważne, pomaga czytelnikowi odróżnić prawdziwe życie od świata wirtualnego, cyfrowego, co jest absolutnie niezbędne dla nowych pokoleń, dla dzieci, które „dorastają przed ekranem”…. Jako nauczycielka i mama nastolatka chcę podziękować wszystkim w tym zespole za narzędzie pedagogiczne, które nam przekazali."
+      }
+    }
   }
 ]
