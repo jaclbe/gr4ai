@@ -31,3 +31,9 @@ dist.zip
 
 # Screenshots the desktop app drops here
 /Claude outputs/
+
+# Buch (PDF): Zwischendateien und Vorschaubilder
+book/build/
+
+# Buch (PDF): fertige Bücher werden mit tools/build_pdf.py aus den Guide-Seiten gebaut
+book/*.pdf

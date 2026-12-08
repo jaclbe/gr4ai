@@ -7,3 +7,8 @@
 /guide-gr      /guide-el.html    301
 /guide-pt      /guide-pt.html    301
 /guide-br      /guide-pt.html    301
+/guide-it      /guide-it.html    301
+/guide-pl      /guide-pl.html    301
+
+# GR4AI Quest: hidden team test page (not linked, noindex)
+/quest-beta    /game.html    200

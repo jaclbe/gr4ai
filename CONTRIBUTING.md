@@ -2,7 +2,7 @@
 
 Welcome. This is a plain static site, so contributing is refreshingly low-tech. You edit an HTML file, check it locally, and ship. No npm, no build, no compiler. This doc gets you from a fresh clone to a live change.
 
-There are eight pages, and each one is self-contained (markup, CSS and JS all in the same file):
+There are ten pages, and each one is self-contained (markup, CSS and JS all in the same file):
 
 - `index.html` — the interactive guide in English. **This is the homepage.**
 - `guide-de.html` — the same guide in German.
@@ -10,10 +10,12 @@ There are eight pages, and each one is self-contained (markup, CSS and JS all in
 - `guide-es.html` — the same guide in Spanish.
 - `guide-el.html` — the same guide in Greek.
 - `guide-pt.html` — the same guide in Portuguese (Brazilian).
+- `guide-it.html` — the same guide in Italian.
+- `guide-pl.html` — the same guide in Polish.
 - `about.html` — the project page: why the book exists, the chapters, the team, the contact form.
 - `guide.html` — a redirect stub that sends old `/guide.html` links to `/`.
 
-Anything you change in the English guide almost always needs the same change in `guide-de.html`, `guide-fr.html`, `guide-es.html`, `guide-el.html` and `guide-pt.html`.
+Anything you change in the English guide almost always needs the same change in `guide-de.html`, `guide-fr.html`, `guide-es.html`, `guide-el.html`, `guide-pt.html`, `guide-it.html` and `guide-pl.html`.
 
 ---
 
@@ -50,15 +52,15 @@ Stop the server with `Ctrl+C` when you're done.
 
 ## 3. Make a change
 
-Each page holds everything it needs: the markup, the CSS (in a `<style>` block in the `<head>`), and the JavaScript (in a `<script>` block near the bottom). There are no separate `.css` or `.js` files to hunt for.
+**The eight guide pages share their look and behaviour.** Since 30 October 2026 the guide's CSS lives in one file, `assets/guide.css`, and its JavaScript in one file, `assets/guide.js`. All eight languages load the same two files, so a design or behaviour change is made once and applies everywhere. The header puts the guide first: Chapters and the language globe are the big buttons; "For teachers" and "About the project" sit in a quiet "For grown-ups" menu at the right end (`assets/grownups.css` / `assets/grownups.js`, same on every page). Each guide page keeps only its markup (with the translated text) and, just before `</body>`, a small `window.GR4AI_TEXT = { … }` block with the strings the script needs in that language. Since 31 October 2026 the grown-up pages work the same way: `assets/about.css` / `assets/about.js` (six About pages), `assets/teachers.css` / `assets/teachers.js` (six teacher pages), `assets/slides.css` / `assets/slides.js` (twelve slide decks) and `assets/kit.css` (twelve printable card kits). No page carries its own `<style>` or `<script>` any more, apart from the guide's language block. Language-specific strings stay in the markup (for example the contact form's status messages are `data-` attributes on `#contactForm`). The shared header is `assets/site-header.css` / `.js`. `tools/build_deploy.py` refreshes the `?v=` number of every shared file a page links with `?v=`. The older generators in `Claude outputs/` (`build_teachers_page.py`, `build_slides.py`, `build_cards_kit*.py`) still write inline CSS; do not run them unchanged.
 
-`about.html` is organized into sections you can jump to with the in-page nav: `#why`, `#book`, `#chapters`, `#promise`, `#team`, `#contact`.
+`about.html` tells one story (since 1 November 2026): the hero with Katerina's question, then `#story` with four steps (`#why`, `#idea`, `#children`, `#book`), `#team` (illustrated portraits that flip to the real photo on click), reader voices, `#press` with the fact box and `#downloads`, then `#contact`, `#privacy` and `#impressum`. Text on pictures follows one rule: never on faces (first bubble above the picture, everything else below it).
 
 The guides (`index.html`, `guide-de.html`, `guide-fr.html`) are organized by chapter: `#ch1` through `#ch15`, then `#guide-gallery`, `#guide-glossary`, `#guide-final-quiz` and `#guide-farewell`. Search for those `id`s to find the right block.
 
-**Editing the guide?** Make the change in `index.html` and the matching change in `guide-de.html`, `guide-fr.html`, `guide-es.html`, `guide-pt.html` and `guide-el.html`. The six files share the same structure and ids, so a diff between them should only ever show language. The same goes for `about.html` and the five `about-xx.html` pages.
+**Editing the guide?** Styling or behaviour: change `assets/guide.css` or `assets/guide.js`, once. Text or markup: make the change in `index.html` and the matching change in `guide-de.html`, `guide-fr.html`, `guide-es.html`, `guide-pt.html`, `guide-el.html`, `guide-it.html` and `guide-pl.html`. The eight files share the same structure and ids, so a diff between them should only ever show language. The same goes for `about.html` and the seven `about-xx.html` pages, the teacher pages, the slides and the card kits: styling and behaviour once in their shared file, text in each language's page.
 
-The translated text lives in three places in each file: the markup, a handful of `alt` / `aria-label` attributes, and — near the bottom of the `<script>` block — the `FINAL_QUIZ_QUESTIONS` array plus the three result strings that build the score line and the review list, and the `TXT` block that holds the wording of the printable certificate. Miss the script block and the final quiz silently reverts to English.
+The translated text lives in three places in each guide page: the markup, a handful of `alt` / `aria-label` attributes, and the `window.GR4AI_TEXT` block near the bottom. That block holds `lang` (the page language), the eco-scale captions (`ecoScale`), the final quiz (`quiz`, `finalQuiz`, `scoreLine`, `reviewRight`, `reviewWrong`), the certificate wording (`certificate`), the neural-network labels (`nnLabels`), the pairs game (`pairs`, `pairsPhone`) and a few small labels (`boardFixes`). Change the words, keep the keys and the structure. `assets/guide.js` itself contains no language text.
 
 A few common edits:
 
@@ -129,7 +131,7 @@ After that, `git push` just works.
 
 ## 6. Get it live
 
-Pushing to GitHub backs up your change but does **not** automatically update gr4ai.org yet. Deploys are currently a manual drag-drop to Netlify. The exact steps, plus how to switch on automatic deploys so a `git push` is all it takes, are in **[DEPLOYMENT.md](DEPLOYMENT.md)**.
+Pushing to GitHub backs up your change but does **not** automatically update gr4ai.org yet. Deploys are currently a manual drag-drop to Netlify: run `python3 tools/build_deploy.py`, then drag the `deploy/` folder onto Netlify. Never edit `deploy/` by hand; the script rebuilds it from the project folder. The exact steps, plus how to switch on automatic deploys so a `git push` is all it takes, are in **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
 Read that file once before your first deploy. It also covers DNS, SSL, the contact form, costs, and what to do when something breaks.
 

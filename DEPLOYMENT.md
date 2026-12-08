@@ -21,24 +21,26 @@ Everything about how gr4ai.org is hosted, deployed, and kept alive. If you're ju
 
 ## How the site goes from edit to live
 
-The repo is flat: the HTML pages and `assets/` live at the root, and the whole folder is the GitHub repo. There's no separate `dist/` build folder. What's at the root is what gets deployed.
+The repo is flat: the HTML pages and `assets/` live at the root, and the whole folder is the GitHub repo. What goes online is collected into `deploy/` by `tools/build_deploy.py`: every `.html` page at the root, `_redirects`, `favicon.ico`, `assets/` and `data/`. Docs, `archive/`, `tools/` and working folders stay out. `deploy/` is generated (and git-ignored): never edit it by hand.
 
-The pages are `index.html` (the interactive guide, EN — the homepage), `guide-de.html` (the guide, DE), `guide-fr.html` (the guide, FR), `guide-es.html` (the guide, ES), `guide-el.html` (the guide, EL), `guide-pt.html` (the guide, PT), `about.html` (the project page, book, team and contact form) and `guide.html` (a redirect stub → `/`, kept so links shared before the guide moved to the homepage still work). `_redirects` carries the same rule at the Netlify level.
+The pages are `index.html` (the interactive guide, EN — the homepage), `guide-de.html` (the guide, DE), `guide-fr.html` (the guide, FR), `guide-es.html` (the guide, ES), `guide-el.html` (the guide, EL), `guide-pt.html` (the guide, PT), `guide-it.html` (the guide, IT), `guide-pl.html` (the guide, PL), `about.html` (the project page, book, team and contact form) and `guide.html` (a redirect stub → `/`, kept so links shared before the guide moved to the homepage still work). `_redirects` carries the same rule at the Netlify level.
 
 The current deploy is **manual drag-drop** to Netlify:
 
 ```
-Edit a page  →  git push (backup)  →  drag the project folder onto Netlify  →  gr4ai.org updates (~30s)
+Edit a page  →  python3 tools/build_deploy.py  →  git push (backup)  →  drag deploy/ onto Netlify  →  gr4ai.org updates (~30s)
 ```
 
 Pushing to GitHub backs the change up but does not deploy it on its own. The drag-drop is the step that actually updates the live site.
+
+`tools/build_deploy.py` also refreshes the version number on `assets/guide.css` and `assets/guide.js` in the guide pages (`?v=…`), so browsers pick up a changed file straight away, removes files from `deploy/` that no longer exist in the project, and repacks `gr4ai-deploy.zip` (the same content as `deploy/`, if a zip is easier to upload).
 
 ### Recommended: switch on automatic deploys
 
 Hooking Netlify up to the GitHub repo removes the drag-drop forever. After this, `git push origin main` deploys in about a minute.
 
 1. Netlify → the `candid-fox-ab3037` site → **Site configuration** → **Build & deploy** → **Continuous deployment** → **Link to a Git repository** → choose `jaclbe/gr4ai`.
-2. Branch: `main`. Build command: leave empty (there's no build). Publish directory: `/` (the repo root).
+2. Branch: `main`. Build command: `python3 tools/build_deploy.py`. Publish directory: `deploy`.
 3. Save. From then on every push to `main` deploys automatically.
 
 The local repo is already wired to the GitHub remote. Pushing needs auth once: `brew install gh && gh auth login`, then `git push` works forever after.
@@ -71,7 +73,7 @@ Auto-handled by Netlify. They request a Let's Encrypt certificate once DNS is ve
 1. Open the page (`index.html`, `guide-de.html`, `guide-fr.html` or `about.html`), find the text, change it, save. A change to the English guide usually needs the same change in `guide-de.html` and `guide-fr.html`.
 2. Test locally: `python3 -m http.server 4173`, then open <http://localhost:4173>.
 3. Back up: `git add . && git commit -m "Fix typo" && git push origin main`.
-4. Deploy: drag the project folder onto Netlify's Deploys page. ~30s later it's live. (Or skip this step entirely once auto-deploy is on.)
+4. Deploy: run `python3 tools/build_deploy.py`, then drag the `deploy/` folder onto Netlify's Deploys page. ~30s later it's live. (Or skip this step entirely once auto-deploy is on.)
 
 ### Swap a photo
 
@@ -91,6 +93,12 @@ Auto-handled by Netlify. They request a Let's Encrypt certificate once DNS is ve
 3. Update the class letter (`a`–`e` map to pink/yellow/green/blue/purple fallback backgrounds), image `src`, name, role, bio, and follower chip.
 4. If the count changes, update the "Five people. One shared idea." heading.
 5. Commit, push, deploy.
+
+### Add a download (About page, `#downloads`)
+
+1. Put the file and three preview images (360×450 JPEG, slides 1 and two others) in `assets/downloads/`.
+2. In all eight About pages, copy one `<article class="dl-card">` block inside `.dl-grid` (section `#press`), then change the images, title, text, the size line and the links. Give each link `download`, `hreflang` and `data-count="download-<name>-<lang>"`, and give the new title its own `id` for `aria-describedby`.
+3. Commit, push, deploy.
 
 ### Remove a team member
 
@@ -151,7 +159,9 @@ GoatCounter counts page views and the visitor's country, sets no cookies and sto
 | `quiz-completed-xx` | the final quiz reached the results screen |
 | `certificate-xx` | a certificate PDF was made |
 | `language-xx` | a language was chosen on the globe, or a language link on an about page was clicked (`xx` = the chosen language) |
-| `download-pdf-xx` | any link to a `.pdf` was clicked (there is none yet; it works as soon as one is added) |
+| `download-pdf-xx` | a link to a `.pdf` was clicked (the book) |
+| `download-team-picture` | the team picture was downloaded from the About page |
+| `download-carousel-xx` | the LinkedIn carousel was downloaded from the About page (`xx` = language of the file). Any link with `data-count="name"` is counted under that name |
 | `gallery-open-xx` | the Padlet gallery was opened in a new tab |
 
 Drawings submitted to the gallery cannot be counted from the site, because the upload happens inside Padlet's own frame. Padlet's dashboard shows submissions.

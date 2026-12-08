@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>The GR4AI Quest · A game about AI for kids</title>
+<meta name="description" content="Travel the GR4AI map with the gang: 15 stops, 15 mini-games and the Professors' Challenge. A free game about AI for kids aged 7 to 12." />
+<meta property="og:title" content="The GR4AI Quest" />
+<meta property="og:description" content="A free game about AI for kids aged 7 to 12: 15 stops, 15 mini-games and the Professors' Challenge." />
+<meta property="og:image" content="https://gr4ai.org/assets/og-card.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://gr4ai.org/game.html" />
+<link rel="canonical" href="https://gr4ai.org/game.html" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#F7FFF7" />
+<meta name="robots" content="noindex" /><!-- Entwurf: noindex entfernen und im Buch verlinken, wenn die Grafik überarbeitet ist -->
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/game.css?v=eb51eb1c">
+<script src="assets/stats.js" defer></script>
+</head>
+<body>
+
+<div id="game" class="g-app">
+  <noscript><p class="g-noscript">The GR4AI Quest needs JavaScript. You can still read the <a href="index.html">online book</a>.</p></noscript>
+</div>
+
+<!-- Alle Texte und Inhalte des Spiels (Englisch). Für eine neue Sprache: Seite kopieren
+     (game-xx.html), nur diesen Block übersetzen, lang oben ändern. Das Verhalten steckt in
+     assets/game.js, das Aussehen in assets/game.css (für alle Sprachen gleich). -->
+<script>
+window.GR4AI_GAME = {
+  lang: "en",
+  bookUrl: "index.html",
+  certificateUrl: "index.html#guide-final-quiz",
+  ui: {
+    title: "The GR4AI Quest",
+    logo: ["The", "GR4AI", "Quest"],
+    tagline: "A game about AI with the gang",
+    story: "GR4AI, the AI cloud, wants to become a really good helper. But a good AI needs good people! Travel with the gang to 15 stops. At every stop a friend has a challenge for you. Win a badge, and the cloud learns something new.",
+    start: "Let's go!",
+    continue: "Carry on",
+    newGame: "Start again",
+    newGameAsk: "Start again from the beginning? Your badges and stars will be cleared.",
+    yes: "Yes, start again",
+    no: "No, keep them",
+    pickTitle: "Who do you want to travel with?",
+    pickHint: "Pick your explorer. You can change later.",
+    pickGo: "Travel with {name}",
+    pickFirst: "Pick your explorer first",
+    comingSoon: "Coming soon",
+    map: "Map",
+    home: "Online book",
+    homeLabel: "Back to the GR4AI online book",
+    badges: "{n} of {t} badges",
+    stars: "{n} stars",
+    soundOn: "Sound on",
+    soundOff: "Sound off",
+    menu: "Menu",
+    close: "Close",
+    changeExplorer: "Change explorer",
+    locked: "Locked: finish stop {n} first",
+    lockedBoss: "Win all 15 badges to unlock the Professors' Challenge",
+    stop: "Stop {n}",
+    play: "Play",
+    playAgain: "Play again",
+    next: "Next stop",
+    nextQ: "Next",
+    backToMap: "Back to the map",
+    zones: ["How AI works", "What AI can do", "Using AI wisely"],
+    youAreHere: "You are here",
+    right: "Right!",
+    rightMore: ["Right!", "Yes!", "Great!", "Spot on!", "Nice one!"],
+    tryAgain: "Not quite. Try again!",
+    progress: "{n} of {t}",
+    winTitle: "Badge won!",
+    learned: "What you learned",
+    starsLine: { 3: "Three stars! No mistakes at all.", 2: "Two stars! Just a slip or two.", 1: "One star! Play again for more stars." },
+    cloudLearns: "The AI cloud learned:",
+    sortHow: "Where does it go? Tap a box.",
+    orderHow: "Tap the steps in the right order.",
+    orderLeft: "Next step?",
+    matchHow: "Tap a card on the left, then the one that belongs with it.",
+    learnHow: "Meet them first. Remember who does what!",
+    meetKicker: "You met an expert",
+    meetGo: "Got it!",
+    meetNext: "Next",
+    meetHint: "Experts are waiting along the way. Listen to what they do!",
+    learnNext: "Next",
+    learnGo: "Now match them!",
+    back: "Back",
+    hint: "Hint",
+    hintCost: "The glowing card belongs to it. A hint costs a star.",
+    popHow: "Pop only the bubbles that use AI! Tap them before they float away.",
+    popStart: "Start",
+    popScore: "{n} of {t} found",
+    popMissed: "Missed {n}",
+    tfTrue: "True",
+    tfFalse: "Not true",
+    checkOk: "Correct",
+    checkBad: "Mistake!",
+    checkHow: "You are the human in the loop. Is the cloud right, or did it make a mistake?",
+    bitsHow: "Each bulb that is ON adds its number. Make the number on the sign!",
+    bitsTarget: "Make {n}",
+    bitsCheck: "Check",
+    bitsBinary: "In binary: {b}",
+    bitsOn: "on", bitsOff: "off",
+    runTitle: "Run to stop {n}",
+    runTitleBoss: "Run to the Professors",
+    runHow: "Tap the screen or the jump button to jump. Tap again in the air for a double jump! Collect the word coins.",
+    runHowKeys: "Space or ↑ to jump",
+    runGo: "Ready, set, go!",
+    runGoShort: "GO!",
+    runWaiting: "{name} is waiting for you!",
+    runWaitingBoss: "The Professors are waiting for you!",
+    runGoalBoss: "Finish",
+    runCheer: "Let's go!",
+    runOops: "Oops, a glitch!",
+    runYay: "We made it!",
+    jump: "Jump",
+    runWords: "Words {n} of {t}",
+    runBits: "Bits",
+    runPaused: "Paused. Tap to carry on.",
+    runArrived: "You reached stop {n}!",
+    runArrivedBoss: "You reached the Professors!",
+    runNewWords: "Your new words",
+    runFind: "Find these words on the way:",
+    runBitsHow: "Collect 0s and 1s! 8 bits make 1 byte, and 1 byte is 1 letter. Decode the secret word!",
+    runByteLabel: "Byte",
+    runSecretLabel: "Secret word",
+    runSecret: "Secret word",
+    runDecodedAll: "You decoded: {w}!",
+    runDecodedPart: "You decoded {p}. The secret word was {w}.",
+    runByteFact: "Every letter in a computer is stored as 8 bits, called 1 byte. The letter A is 01000001.",
+    runMissed: "Missed this time",
+    runWordCheck: "Word check",
+    runWhichWord: "Which word means this?",
+    runCheckRight: "Right! You know your new words.",
+    runMeet: "Meet {name}",
+    runMeetBoss: "Meet the Professors",
+    runBonk: "Oops, a glitch!",
+    wordBag: "Word bag: {n}",
+    wordBagTitle: "Your word bag",
+    wordBagEmpty: "Collect word coins on your runs!",
+    runNext: "Run to stop {n}",
+    runNextBoss: "Run to the Professors",
+    bossTitle: "The Professors' Challenge",
+    bossIntro: "You made it! The nine professors from around the world have one last challenge for you: ten questions about everything you learned.",
+    ageAsk: "How old are you?",
+    ageWhy: "So we can choose the right texts and questions for you.",
+    ageChange: "Change",
+    ageNote: "You'll get the questions for {g}.",
+    bossStart: "Start the challenge",
+    bossQ: "Question {n} of {t}",
+    bossAsks: "{name} asks:",
+    bossRight: "The right answer is: {a}",
+    bossWinTitle: "You did it!",
+    bossScore: "You got {s} of {t} right.",
+    endTitle: "The AI cloud is ready!",
+    endText: "Thanks to you, GR4AI knows what a good AI needs: people who think for themselves, check its work, keep private things private and stay in charge. That person could be you!",
+    endCert: "Get your certificate in the online book",
+    endMap: "Look at my badges",
+    yourBadges: "Your badges",
+    fbButton: "Feedback",
+    fbTitle: "Tell us what you think",
+    fbIntro: "This is a test version for the GR4AI team. What worked? What was confusing, too hard, too easy or broken? We also send where you are in the game, so we can find it.",
+    fbMessage: "Your feedback",
+    fbName: "Your name (optional)",
+    fbSend: "Send feedback",
+    fbSending: "Sending…",
+    fbThanks: "Thank you! Your feedback is on its way.",
+    fbFail: "That didn't work. Please try again in a moment.",
+    fbEmpty: "Please write a few words first.",
+    readAloud: "Read aloud",
+    readAll: "Read to me",
+    readAllOn: "Read to me is on: GR4AI reads every new text aloud.",
+    readAllOff: "Read to me is off.",
+    certMake: "Make my certificate",
+    certTitleSheet: "Your certificate",
+    certName: "Your first name",
+    certNamePh: "e.g. Sam",
+    certGo: "Make it",
+    certNeedName: "Please type your name first.",
+    certAlt: "Certificate for {name}",
+    certDownload: "Download",
+    certPrint: "Print",
+    certKicker: "The GR4AI Quest",
+    certTitle: "Certificate",
+    certThis: "This is to certify that",
+    certBody: "travelled with {name} and the gang to all 15 stops and helped GR4AI, the AI cloud, become a really good helper.",
+    certBadges: "badges",
+    certStars: "stars",
+    certChallenge: "final challenge",
+    bonus: "Bonus round",
+    goOn: "Continue",
+    muffinHow: "AI makes mistakes too! Image AI can mix up chihuahuas and blueberry muffins. Can YOU find all the chihuahuas?",
+    muffinTile: "Photo {n}",
+    muffinFound: "{n} of {t} chihuahuas found",
+    muffinOops: "Yum, that's a muffin! Look for eyes and a nose.",
+    muffinDone: "You found them all!",
+    muffinMoralT: "Why does AI get this wrong?",
+    muffinMoral: "An image AI only sees colours and shapes: round, light brown, with three dark dots. It doesn't know what a dog or a muffin really is. That's why humans check what AI says!",
+    teachHow: "Tell the AI what each picture shows. It learns from YOUR answers.",
+    teachCat: "Cat",
+    teachDog: "Dog",
+    teachShelf: "Your labelled pictures",
+    teachTestHow: "Now the AI sees NEW pictures. Is its guess right or wrong?",
+    aiThinks: "The AI is thinking…",
+    aiSays: "The AI says: {x}!",
+    aiRight: "Right",
+    aiWrong: "Wrong",
+    aiGood: "Yes! The AI got it right.",
+    aiCaught: "Well spotted! It's really a {x}. You caught the AI's mistake.",
+    teachLook: "Look again: is it really a {x}?",
+    teachAll: "Your AI got {n} of {t} right. It learned well, because you gave it good labels!",
+    teachAllOdd: "Your AI got {n} of {t} right, even with {w} mixed-up label. Lots of good examples outvoted the wrong one. But what if MANY labels were wrong?",
+    teachSome: "Your AI got {n} of {t} right. It can only be as good as its examples: {w} of your labels were mixed up.",
+    teachBadBtn: "What if the labels were wrong?",
+    teachBadHow: "Imagine someone labelled every cat as a dog, and every dog as a cat. Here is what the AI would guess:",
+    teachMoral: "Wrong labels, wrong AI! That's why people check the data an AI learns from.",
+    teachOrderGo: "Last part",
+    teachOrderHow: "You just did these steps yourself! Put them in the right order.",
+    stopYou: "{name}, that's you!",
+    selfHost: "GR4AI here! {name}, this is your own stop, so I'm hosting it today."
+  },
+
+  cloud: { name: "GR4AI", img: "assets/ai-cloud.png" },
+  // Chihuahua oder Muffin (Foto aus dem Guide, Kapitel 4). Felder 0–15 von links oben, Zeile für Zeile; dogs = Felder mit Hund
+  muffin: { img: "assets/chihuahua-or-muffin.jpg", dogs: [1, 3, 4, 6, 9, 11, 12, 14], credit: "Photo: Karen Zack (@teenybiscuit)" },
+
+  explorers: [
+    { id: "katerina", name: "Katerina", img: "assets/gang-katerina.jpg", line: "Age 9.5, loves experiments, maths & making stuff!", quote: "I want AI to help me create a robot that will be my friendly lab assistant for my experiments." },
+    { id: "rebecca",  name: "Rebecca",  img: "assets/gang-rebecca.jpg",  line: "Age 10, loves drawing & music", quote: "Can an AI help me write a song that still sounds like me?" },
+    { id: "anish",    name: "Anish",    img: "assets/gang-anish.jpg",    line: "Age 7.5, maths whiz & cricket fan", quote: "If an AI watched every cricket match ever, could it learn to bowl the perfect ball?" },
+    { id: "ronan",    name: "Ronan",    img: "assets/gang-ronan.jpg",    line: "Age 11, nature lover & explorer", quote: "I’d love an AI that can tell me which bird is singing in the forest." },
+    { id: "bembe",    name: "Bembe",    img: "assets/gang-bembe.jpg",    line: "Age 10, football star & inventor", quote: "I want to invent a robot goalkeeper, but one I can still beat!" },
+    { id: "fleur",    name: "Fleur",    img: "assets/gang-fleur.jpg",    line: "Age 9, language lover & dancer", quote: "I want an AI that helps me say hello to all my friends in their own language." },
+    { id: "ling",     name: "Ling",     img: "assets/gang-ling.jpg",     line: "Age 12, science geek & reader", quote: "Before I believe an AI, I check its answer in a real book." },
+    { id: "nallah",   name: "Nallah",   img: "assets/gang-nallah.jpg",   line: "Age 11, chef & storyteller", quote: "I’d ask an AI to invent a new recipe, and then I’d taste it myself to see if it’s really good!" },
+    { id: "nicola",   name: "Nicola",   img: "assets/gang-nicola.jpg", sprite: { base: "assets/game/nicola-", ext: ".webp", frames: { stand: { h: 480, ax: 0.519 }, run1: { h: 447, ax: 0.566 }, run2: { h: 443, ax: 0.541 }, jump: { h: 404, ax: 0.585 }, run3: { h: 448, ax: 0.47 } }, run: ["run1", "run3"] },   line: "Age 13, guitar player & street-art fan", quote: "I’d ask an AI to find the chords to any song, but I’ll always play it myself." },
+    { id: "tilly",    name: "Tilly",    img: "assets/gang-tilly.jpg",    line: "Age 7, collects old coins", quote: "Can AI help me recognise the coins where the letters are not legible? It will help me with organising my coin collection!" },
+    { id: "robert",   name: "Robert",   img: "assets/gang-robert.jpg",   line: "Age 12, gamer", quote: "I want AI to help create more difficult platforms in my games so I learn new tricks." }
+  ],
+
+  professors: [
+    { name: "Professor Chris",   img: "assets/prof-chris.jpg" },
+    { name: "Prof. Callaghan",   img: "assets/prof-callaghan.jpg" },
+    { name: "Prof. Alfredo",     img: "assets/prof-alfredo.jpg" },
+    { name: "Prof. Crooke",      img: "assets/prof-crooke.jpg" },
+    { name: "Prof. Bernard",     img: "assets/prof-bernard.jpg" },
+    { name: "Prof. Merab",       img: "assets/prof-merab.jpg" },
+    { name: "Prof. Xing",        img: "assets/prof-xing.jpg" },
+    { name: "Prof. Shy Jeans",   img: "assets/prof-shyjeans.jpg" },
+    { name: "Prof. Goldilocks",  img: "assets/prof-goldilocks.jpg" }
+  ],
+
+  /* Eine Station je Kapitel. host = id aus explorers oder "cloud".
+     type: sort | pick | order | bits | match | pop | tf | check */
+  levels: [
+    { ch: 1, host: "katerina", zone: 0, icon: "🌍",
+      secret: "AI",
+      words: [{ w: "Data", d: "All the information an AI learns from: photos, words, numbers, sounds." }, { w: "Code", d: "Instructions written in a special language that computers understand." }, { w: "Artificial Intelligence", d: "Computer programmes made by people that can learn from data and find patterns. Very fast, but not a real brain." }],
+      title: "Two worlds",
+      intro: "Hi, I'm Katerina! We live, eat, learn and play in the physical world. AI works in the digital world. Can you sort these things into the right world?",
+      introKid: "Hi, I'm Katerina! Some things you can touch. Others live inside computers. Sort each one into its world!",
+      self: "We live, eat, learn and play in the physical world. AI works in the digital world. Can you sort these things into the right world?",
+      type: "sort",
+      bins: [ { label: "Physical world", icon: "🌍" }, { label: "Digital world", icon: "🤖" } ],
+      items: [
+        { t: "Singing a song to a friend", e: "🎤", bin: 0 },
+        { t: "An email", e: "📧", bin: 1 },
+        { t: "Your brain", e: "🧠", bin: 0 },
+        { t: "Computer code", e: "💻", bin: 1 },
+        { t: "A drawing on paper", e: "🖍️", bin: 0 },
+        { t: "A photo file on a phone", e: "📱", bin: 1 },
+        { t: "Words you say out loud", e: "🗣️", bin: 0 },
+        { t: "Artificial Intelligence", e: "🤖", bin: 1 }
+      ],
+      learnedKid: "You can touch things in the real world. AI lives inside computers, in the digital world.",
+      learned: "We live in the physical world. AI works in the digital world, with data, code and numbers." },
+
+    { ch: 2, host: "rebecca", zone: 0, icon: "💡",
+      secret: "BIT",
+      words: [{ w: "Pattern", d: "Something that keeps coming back: the same shape, word or colour. Finding patterns is what AI is best at." }, { w: "Machine Learning", d: "The computer looks at thousands of examples and works the rules out for itself." }, { w: "Chatbot", d: "A computer programme you can chat with: you type or say something, and it answers." }],
+      title: "What is AI?",
+      intro: "Hi, I'm Rebecca! AI is a pattern-finder made of maths and computer code. It is not a real brain. Let's see what you know!",
+      introKid: "Hi, I'm Rebecca! AI is a clever computer programme. It finds patterns. It is not a real brain. Let's see what you know!",
+      self: "AI is a pattern-finder made of maths and computer code. It is not a real brain. Let's see what you know!",
+      type: "pick",
+      questions: [
+        { q: "What does AI stand for?", options: ["Artificial Intelligence", "Automatic Information", "Advanced Invention"], correct: 0 },
+        { q: "What do we call the information an AI learns from?", options: ["Wires", "Data", "Pixels"], correct: 1 },
+        { q: "What does the word “artificial” mean?", options: ["Very fast", "Made by humans", "Very old"], correct: 1 },
+        { q: "Which one is true about an AI computer?", options: ["It gets tired and needs sleep", "It has real feelings", "It never sleeps, but it needs electricity"], correct: 2 }
+      ],
+      learnedKid: "AI is a computer programme. It learns from lots of examples. People make it.",
+      learned: "AI is a computer programme that learns from data and finds patterns. It is made by people." },
+
+    { ch: 3, host: "tilly", zone: 0, icon: "🏋️",
+      secret: "DATA",
+      words: [{ w: "Labelling data", d: "Adding the right answer to each example, like writing “cat” on a photo of a cat." }, { w: "AI model", d: "What an AI has become after training: the part that does the answering, spotting or predicting." }, { w: "Supervised learning", d: "Learning from examples that already have the right answer on them, like flashcards." }],
+      title: "Train the AI",
+      intro: "Hi, I'm Tilly! AI learns from examples. This is called machine learning. Let's teach an AI to tell cats from dogs. Then we test it on new pictures!",
+      introKid: "Hi, I'm Tilly! AI learns from examples. Let's teach an AI about cats and dogs. Then we test it!",
+      self: "AI learns from examples. This is called machine learning. Let's teach an AI to tell cats from dogs. Then we test it on new pictures!",
+      type: "teach",
+      // Bilder für das Training (k = was es wirklich ist). ears pointy/floppy, snout short/long, wh = Schnurrhaare
+      train: [
+        { k: "cat", c: "#F2A65A", ears: "pointy", snout: "short", wh: true },
+        { k: "dog", c: "#A86B3C", ears: "floppy", snout: "long", tongue: true },
+        { k: "cat", c: "#9AA3AD", ears: "pointy", snout: "short", wh: true },
+        { k: "dog", c: "#EEE8DE", ears: "floppy", snout: "long", ear: "#8A5A35", spot: "#8A5A35" },
+        { k: "cat", c: "#3A3A44", ears: "pointy", snout: "short", wh: true, dark: true },
+        { k: "dog", c: "#E0B05A", ears: "floppy", snout: "long", tongue: true },
+        { k: "cat", c: "#F4F1EA", ears: "pointy", snout: "short", wh: true, spot: "#F2A65A" },
+        { k: "dog", c: "#33302E", ears: "floppy", snout: "long", dark: true, muzzle: "#C9A27A" }
+      ],
+      // Neue Bilder, die die KI noch nie gesehen hat. Der letzte Hund hat Spitzohren (schwierig!)
+      test: [
+        { k: "cat", c: "#E9D3A8", ears: "pointy", snout: "short", wh: true },
+        { k: "dog", c: "#C98A4B", ears: "floppy", snout: "long", ear: "#6B4428" },
+        { k: "cat", c: "#7C8794", ears: "pointy", snout: "short", wh: true, spot: "#3A3A44" },
+        { k: "dog", c: "#B9BEC6", ears: "pointy", snout: "long", muzzle: "#F4F1EA" }
+      ],
+      steps: [
+        { t: "Collect data", e: "📊", d: "Millions of examples: photos, words, numbers" },
+        { t: "Label data", e: "🏷️", d: "Humans mark what each example is" },
+        { t: "Train the AI model", e: "🏋️", d: "The AI finds patterns in the examples" },
+        { t: "Test the AI model", e: "✅", d: "Try it on NEW data it hasn't seen yet" },
+        { t: "Deploy!", e: "🚀", d: "Release it for real-world use" },
+        { t: "Improve", e: "🔄", d: "Fix mistakes, retrain and improve" }
+      ],
+      learnedKid: "AI learns from the examples we give it. Good examples make a good AI. Wrong examples make it guess wrong.",
+      learned: "An AI learns from the examples people give it. Good labels make a good AI, wrong labels make it guess wrong. Then: collect, label, train, test, deploy, improve." },
+
+    { ch: 4, host: "robert", zone: 0, icon: "🔢",
+      secret: "BYTE",
+      words: [{ w: "Hardware", d: "The parts of a computer you can actually touch: the screen, the keyboard, the chips inside." }, { w: "Software", d: "The programmes that tell the hardware what to do. You cannot touch software." }, { w: "Binary", d: "The computer’s own alphabet, made of just two signs: 0 and 1." }],
+      title: "Be the computer",
+      intro: "Hi, I'm Robert! Computers store everything as 0s and 1s. A bulb that is on is a 1, a bulb that is off is a 0. Switch on the right bulbs to make each number!",
+      introKid: "Hi, I'm Robert! Computers only know 0 and 1. A bulb that is on is 1. Off is 0. Switch on the right bulbs to make each number!",
+      self: "Computers store everything as 0s and 1s. A bulb that is on is a 1, a bulb that is off is a 0. Switch on the right bulbs to make each number!",
+      bonus: "muffin",
+      type: "bits",
+      values: [8, 4, 2, 1],
+      targets: [3, 5, 9, 12, 15],
+      learnedKid: "Computers save everything as 0s and 1s. And AI makes mistakes too, like mixing up dogs and muffins!",
+      learned: "Computers store all data as 0s and 1s. 1 bit is one 0 or 1, and 8 bits make 1 byte. Your photo is millions of bits! And AI makes mistakes too, like mixing up chihuahuas and muffins." },
+
+    { ch: 5, host: "ling", zone: 1, icon: "🤔",
+      secret: "CODE",
+      words: [{ w: "Scan", d: "A picture of the inside of a body, taken by a machine: an x-ray, an MRI, an ultrasound." }, { w: "Creativity", d: "Making something that was not there before: a story, a tune, a way out of a problem." }, { w: "Diagnosis", d: "Working out which illness someone has. That is a doctor’s job." }],
+      title: "Can AI do it?",
+      intro: "Hi, I'm Ling! AI is great at some things, and it simply can't do others. Sort each card!",
+      introKid: "Hi, I'm Ling! AI is good at some things. Other things it can't do at all. Sort each card!",
+      self: "AI is great at some things, and it simply can't do others. Sort each card!",
+      type: "sort",
+      bins: [ { label: "AI can", icon: "✅" }, { label: "AI can't", icon: "🚫" } ],
+      items: [
+        { t: "Find patterns in data", e: "🔍", bin: 0 },
+        { t: "Hug someone", e: "🤗", bin: 1 },
+        { t: "Help forecast the weather", e: "⛅", bin: 0 },
+        { t: "Be a real friend", e: "💛", bin: 1 },
+        { t: "Do big calculations very quickly", e: "🧮", bin: 0 },
+        { t: "Really feel happy or sad", e: "😢", bin: 1 },
+        { t: "Help doctors spot illness in scans", e: "🩻", bin: 0 },
+        { t: "Decide for us what is right and wrong", e: "⚖️", bin: 1 }
+      ],
+      learnedKid: "AI is fast with numbers and patterns. Feelings and friendship are for people.",
+      learned: "AI is great at patterns, numbers and speed. Feelings, friendship and deciding what is right are for people." },
+
+    { ch: 6, host: "cloud", zone: 1, icon: "🗺️",
+      secret: "HELP",
+      words: [{ w: "Satellite", d: "A machine that flies around the Earth, high up in space. Some take pictures of the ground." }, { w: "Professionals", d: "People who are trained to do a particular job: a doctor, a pilot, a teacher, an engineer." }, { w: "Personalised", d: "Made to fit one person, like a lesson that goes slower where you find it hard." }],
+      title: "Experts around the world",
+      intro: "It's me, GR4AI! Experts work with AI all over the world. They are made up, but their jobs are real. Meet five of them, then match each professor to their job!",
+      introKid: "It's me, GR4AI! These experts use AI in their jobs. Find out what they do. Then match each one to their job!",
+      type: "match", learn: true,
+      meet: [
+        { name: "Prof. Alfredo", img: "assets/prof-alfredo.jpg", s: "Brazil", e: "🌳",
+          hi: "Olá! I'm Prof. Alfredo, and I look after the Amazon rainforest.",
+          pages: [
+            [ { h: "My job", t: "I protect the Amazon, the biggest rainforest on Earth, and the animals that live there." }, { h: "How AI helps", t: "Satellites take pictures of the forest from space every few days. My AI compares the new pictures with the old ones and spots where trees have suddenly disappeared. Then it sends an alert to the rangers." } ],
+            [ { h: "Did you know?", t: "The Amazon is home to about one in every ten kinds of animals and plants we know. Some AIs even listen to the forest through microphones and can hear a chainsaw far away." }, { h: "Remember", t: "AI can spot a change, but it can't see why it happened. People go there, check, and decide what to do." } ]
+          ] },
+        { name: "Prof. Callaghan", img: "assets/prof-callaghan.jpg", s: "Canada", e: "🧠",
+          hi: "Hello! I'm Prof. Callaghan, and I study the brain.",
+          pages: [
+            [ { h: "My job", t: "I help doctors find Alzheimer's disease early. It's an illness that slowly makes remembering and thinking harder, mostly in older people." }, { h: "How AI helps", t: "My AI has looked at thousands of brain scans that doctors labelled. It learned to notice tiny changes, like a part of the brain getting a little smaller, that are very hard to see with your eyes alone." } ],
+            [ { h: "Did you know?", t: "Finding the illness early gives people and their families more time to plan, to look after their health, and to try treatments that can help." }, { h: "Remember", t: "The AI only makes a suggestion. The doctor looks at the scan too, talks with the patient, and makes the decision." } ]
+          ] },
+        { name: "Prof. Merab", img: "assets/prof-merab.jpg", s: "UAE", e: "🗣️",
+          hi: "Marhaba! I'm Prof. Merab, and I love languages.",
+          pages: [
+            [ { h: "My job", t: "I build translation tools, so that people who speak rare languages can use the internet and talk to the world too." }, { h: "How AI helps", t: "Translation AI learns from huge amounts of text that already exists in two languages. But rare languages have very few books and websites, so there is little data to learn from. My team records people speaking and works with them to collect more." } ],
+            [ { h: "Did you know?", t: "People around the world speak more than 7,000 languages. Many of them are spoken by only a few thousand people, and some could disappear if nobody records them." }, { h: "Remember", t: "Translation AI can get words wrong or miss a joke or a feeling. For important messages, ask someone who really speaks the language." } ]
+          ] },
+        { name: "Prof. Goldilocks", img: "assets/prof-goldilocks.jpg", s: "New Zealand", e: "💊",
+          hi: "Kia ora! I'm Prof. Goldilocks, and I'm a chemist.",
+          pages: [
+            [ { h: "My job", t: "I help find new medicines. Making a brand-new medicine usually takes 10 to 15 years." }, { h: "How AI helps", t: "Medicines work a bit like a key in a lock: they have to fit tiny parts of our body called proteins. AI can predict the shape of a protein, so we can guess much faster which medicine might fit." } ],
+            [ { h: "Did you know?", t: "AI has already predicted the shapes of more than 200 million proteins. Scientists used to need months or even years to find out just one." }, { h: "Remember", t: "Every new medicine still has to be tested very carefully before doctors are allowed to give it to anyone. AI speeds up the search, not the safety checks." } ]
+          ] },
+        { name: "Prof. Bernard", img: "assets/prof-bernard.jpg", s: "Ghana", e: "📚",
+          hi: "Akwaaba! I'm Prof. Bernard, and I work with schools.",
+          pages: [
+            [ { h: "My job", t: "I help teachers use AI, so more children in Africa can learn in the way that works best for them." }, { h: "How AI helps", t: "In a big class, one teacher can't sit next to every child. An AI practice tool notices when you're stuck and gives you an easier step, and when you're ready, it gives you a harder one. It also shows the teacher who needs help." } ],
+            [ { h: "Did you know?", t: "This is called personalised learning: the lesson adapts to you, like a game that changes its level to fit you." }, { h: "Remember", t: "AI doesn't replace the teacher. Teachers are still the best ones to help you learn and grow." } ]
+          ] }
+      ],
+      pairs: [
+        { a: { t: "Prof. Alfredo", img: "assets/prof-alfredo.jpg", s: "Brazil" }, b: { t: "Protects the Amazon rainforest with satellite pictures", e: "🌳" } },
+        { a: { t: "Prof. Callaghan", img: "assets/prof-callaghan.jpg", s: "Canada" }, b: { t: "Trains AI to read brain scans", e: "🧠" } },
+        { a: { t: "Prof. Merab", img: "assets/prof-merab.jpg", s: "UAE" }, b: { t: "Builds translation tools for rare languages", e: "🗣️" } },
+        { a: { t: "Prof. Goldilocks", img: "assets/prof-goldilocks.jpg", s: "New Zealand" }, b: { t: "Uses AI to design new medicines faster", e: "💊" } },
+        { a: { t: "Prof. Bernard", img: "assets/prof-bernard.jpg", s: "Ghana" }, b: { t: "Helps teachers personalise lessons", e: "📚" } }
+      ],
+      learnedKid: "People all over the world use AI to help nature, doctors and children.",
+      learned: "People all over the world use AI to protect nature, help doctors, translate languages and teach." },
+
+    { ch: 7, host: "ronan", zone: 1, icon: "📱",
+      secret: "APP",
+      words: [{ w: "Green AI", d: "Building and running AI so that it uses as little energy as possible." }, { w: "Data centre", d: "A huge building full of computers that run day and night. Big AIs work there." }, { w: "Autocorrect", d: "When a phone changes what you typed into what it thinks you meant. That is an AI guessing." }],
+      title: "AI spotter",
+      intro: "Hi, it's Ronan! AI is in LOTS of places around you. Pop the bubbles that use AI, and let the others float away!",
+      introKid: "Hi, it's Ronan! AI is in lots of things around you. Pop the bubbles with AI. Let the others float away!",
+      self: "AI is in LOTS of places around you. Pop the bubbles that use AI, and let the others float away!",
+      type: "pop",
+      duration: 30,
+      items: [
+        { t: "Face unlock", e: "🔓", ai: true },
+        { t: "Weather forecast", e: "⛅", ai: true },
+        { t: "Song picks in a music app", e: "🎵", ai: true },
+        { t: "Voice assistant", e: "🗣️", ai: true },
+        { t: "Smarter traffic lights", e: "🚦", ai: true },
+        { t: "Translator app", e: "🌍", ai: true },
+        { t: "Self-driving car", e: "🚗", ai: true },
+        { t: "Photo filters", e: "📷", ai: true },
+        { t: "A wooden pencil", e: "✏️", ai: false },
+        { t: "A paper book", e: "📖", ai: false },
+        { t: "A bicycle bell", e: "🔔", ai: false },
+        { t: "A football", e: "⚽", ai: false },
+        { t: "A teddy bear", e: "🧸", ai: false },
+        { t: "A sandwich", e: "🥪", ai: false }
+      ],
+      learnedKid: "AI is in phones, cars and music apps. Big AIs use lots of energy.",
+      learned: "AI is in phones, cars, weather forecasts and music apps. Big AIs use lots of energy, so scientists work on green AI." },
+
+    { ch: 8, host: "fleur", zone: 1, icon: "🪐",
+      secret: "FUN",
+      words: [{ w: "Deforestation", d: "Cutting down a forest faster than it can grow back." }, { w: "Cyber attack", d: "When someone tries to break into computers to steal, damage or block what is on them." }, { w: "Monitor", d: "To keep watching something so you notice the moment it changes." }],
+      title: "True or not true?",
+      intro: "Hi, Fleur here! AI designs clothes and even helps explore space. But is everything true? You decide!",
+      introKid: "Hi, Fleur here! AI helps with clothes and even space. But is everything true? You decide!",
+      self: "AI designs clothes and even helps explore space. But is everything true? You decide!",
+      type: "tf",
+      items: [
+        { t: "AI helps find new planets.", e: "🪐", a: true, why: "AI analyses star data and helps find new planets." },
+        { t: "AI is the best one to help you learn and grow.", e: "📚", a: false, why: "Teachers are still the best ones to help you learn and grow." },
+        { t: "AI can help predict the next fashion trends.", e: "👗", a: true, why: "AI can recommend styles and predict trends." },
+        { t: "AI can make peace between countries.", e: "🕊️", a: false, why: "Only people can make peace." },
+        { t: "AI helps guide rovers on Mars.", e: "🚀", a: true, why: "AI helps guide Mars rovers." },
+        { t: "AI helps track forests that are being cut down.", e: "🌳", a: true, why: "AI tracks deforestation and monitors wildlife." }
+      ],
+      learnedKid: "AI helps with clothes, space and nature. But teachers help you grow, and only people can make peace.",
+      learned: "AI helps in fashion, space, nature and school. But teachers help you grow, and only people can make peace." },
+
+    { ch: 9, host: "nicola", zone: 1, icon: "❤️",
+      secret: "GOOD",
+      words: [{ w: "Accessible", d: "Made so that everybody can use it, including people who cannot see, hear or move the way most people do." }, { w: "Repetitive", d: "The same thing over and over again. A computer does not mind at all." }, { w: "Solar panel", d: "A flat panel that turns sunlight into electricity." }],
+      title: "AI for good",
+      intro: "This is Nicola! AI can do amazing things to help people. Match each problem to the way AI can help.",
+      introKid: "This is Nicola! AI can help people in lots of ways. Match each problem to how AI helps.",
+      self: "AI can do amazing things to help people. Match each problem to the way AI can help.",
+      type: "match",
+      pairs: [
+        { a: { t: "Someone can't see the words", e: "🙈" }, b: { t: "AI reads text aloud", e: "🔊" } },
+        { a: { t: "Someone can't hear", e: "🦻" }, b: { t: "AI turns talking into written words", e: "💬" } },
+        { a: { t: "A rare disease is hard to spot", e: "🩺" }, b: { t: "AI helps find rare diseases sooner", e: "🔬" } },
+        { a: { t: "Lots of food is thrown away", e: "🗑️" }, b: { t: "AI helps reduce food waste", e: "🥕" } },
+        { a: { t: "Boring jobs take ages", e: "⏰" }, b: { t: "AI does repetitive tasks", e: "🤖" } }
+      ],
+      learnedKid: "AI can help save lives, help people and help our planet.",
+      learned: "AI can help save lives, help many people and help the planet. That frees humans to be creative!" },
+
+    { ch: 10, host: "katerina", zone: 2, icon: "🎭",
+      secret: "SAFE",
+      words: [{ w: "Deepfake", d: "A fake video, photo or voice made by AI that looks or sounds real, but isn't." }, { w: "Fake news", d: "False information made to look true. That's why checking your sources matters!" }, { w: "Bias", d: "When AI treats some people unfairly, often because it learned from unfair data." }],
+      title: "What would you do?",
+      intro: "Katerina again! Remember my question: isn't AI also dangerous? AI is powerful, so we need to be careful. What would you do?",
+      introKid: "Katerina again! AI is strong, so we must be careful. What would you do?",
+      self: "Remember your big question: isn't AI also dangerous? AI is powerful, so we need to be careful. What would you do?",
+      type: "pick",
+      questions: [
+        { scene: "🎭", q: "A video shows a famous person saying something very strange. What should you do?", options: ["Share it with everyone right away", "Check where the video comes from", "Believe it, videos are always real"], correct: 1 },
+        { scene: "📰", q: "You read a surprising news story online. How can you tell if it's true?", options: ["Check other sources", "It's true if it has a photo", "It's true if lots of people liked it"], correct: 0 },
+        { scene: "📝", q: "You have homework. What is the smartest way to use AI?", options: ["Let AI do all of it", "Never think about it again", "Try it yourself first, then ask AI, then compare"], correct: 2 },
+        { scene: "⚖️", q: "Why can an AI treat some people unfairly?", options: ["It was trained on biased data", "It gets grumpy at night", "It doesn't like some people"], correct: 0 }
+      ],
+      learnedKid: "Some videos and stories online are fake. Stop, check, and ask a grown-up you trust.",
+      learned: "Deepfakes, fake news and unfair AI are real risks. Pause, check another way and talk to a grown-up you trust. AI helps, YOU decide!" },
+
+    { ch: 11, host: "nicola", zone: 2, icon: "🔒",
+      secret: "FAIR",
+      words: [{ w: "Privacy", d: "Your right to keep personal information, like your name, address or photos, safe." }, { w: "Transparency", d: "Being open about how something works, so people can find out how an AI made a decision." }, { w: "Ethics", d: "Thinking carefully about what is right and wrong, and what is fair." }],
+      title: "Safe to share?",
+      intro: "Nicola here again! Good AI must be safe and fair. And YOU can stay safe too. What is OK to tell an AI chatbot, and what should stay private?",
+      introKid: "Nicola here again! Some things are OK to tell an AI. Some must stay private. Can you tell which?",
+      self: "Good AI must be safe and fair. And YOU can stay safe too. What is OK to tell an AI chatbot, and what should stay private?",
+      type: "sort",
+      bins: [ { label: "OK to share", icon: "👍" }, { label: "Keep it private", icon: "🔒" } ],
+      items: [
+        { t: "Your favourite colour", e: "🎨", bin: 0 },
+        { t: "Your full name", e: "🪪", bin: 1 },
+        { t: "A question about dinosaurs", e: "🦕", bin: 0 },
+        { t: "Your home address", e: "🏠", bin: 1 },
+        { t: "Your phone number", e: "📞", bin: 1 },
+        { t: "Which animal you like", e: "🐼", bin: 0 },
+        { t: "The name of your school", e: "🏫", bin: 1 },
+        { t: "A photo of your friends", e: "🤳", bin: 1 }
+      ],
+      learnedKid: "Never tell an AI your full name, address, school or phone number. AI is a tool, not a friend.",
+      learned: "Never share your full name, address, school or phone number with an AI chatbot. AI is a tool, not a friend." },
+
+    { ch: 12, host: "nallah", zone: 2, icon: "🚀",
+      secret: "JOBS",
+      words: [{ w: "Innovate", d: "To make something that did not exist before, or find a much better way of doing something." }, { w: "Climate change", d: "The Earth getting warmer, year after year. AI helps scientists study it." }, { w: "Sustainable", d: "Done in a way that can go on for a very long time without using up the planet." }],
+      title: "Jobs of the future",
+      intro: "My name is Nallah! Jobs will change, but the problems stay. Which problem would you love to solve? Match each career to what they do!",
+      introKid: "My name is Nallah! Lots of jobs will use AI. Match each job to what they do!",
+      self: "Jobs will change, but the problems stay. Which problem would you love to solve? Match each career to what they do!",
+      type: "match",
+      pairs: [
+        { a: { t: "AI Doctor", e: "🩺" }, b: { t: "Uses AI to spot diseases in scans", e: "🩻" } },
+        { a: { t: "AI Game Designer", e: "🎮" }, b: { t: "Creates game characters that learn and adapt", e: "👾" } },
+        { a: { t: "AI Climate Scientist", e: "🌍" }, b: { t: "Predicts climate change to help save the planet", e: "🌡️" } },
+        { a: { t: "AI Ethics Lawyer", e: "⚖️" }, b: { t: "Makes sure AI is used fairly", e: "🤝" } },
+        { a: { t: "AI Food Engineer", e: "🍽️" }, b: { t: "Creates new foods and reduces waste", e: "🥗" } }
+      ],
+      learnedKid: "Lots of future jobs will use AI. Some don't even exist yet!",
+      learned: "Many future jobs will involve AI, and some haven't even been invented yet. Start with a problem you'd love to solve." },
+
+    { ch: 13, host: "katerina", zone: 2, icon: "🎓",
+      secret: "LEARN",
+      words: [{ w: "Curiosity", d: "Wanting to know how something works, and asking until you do." }, { w: "Humanities", d: "Subjects like history, ethics and philosophy that help us understand people and right from wrong." }, { w: "UI/UX design", d: "Designing how an app or website looks and how it feels to use." }],
+      title: "Skill builder",
+      intro: "It's Katerina again! You don't have to decide now what to study, but it's never too early to build brilliant skills. Which subject teaches what?",
+      introKid: "It's Katerina again! Every school subject can help you with AI. Which subject teaches what?",
+      self: "You don't have to decide now what to study, but it's never too early to build brilliant skills. Which subject teaches what?",
+      type: "pick",
+      questions: [
+        { scene: "💻", q: "Where do you learn basic coding, for example with Scratch?", options: ["Computing", "Psychology", "Geography"], correct: 0 },
+        { scene: "📈", q: "Which subject explains why things cost what they cost?", options: ["Art & Design", "Economics", "Languages"], correct: 1 },
+        { scene: "🧩", q: "Which subject is about why people do what they do?", options: ["Maths", "Science", "Psychology"], correct: 2 },
+        { scene: "🔢", q: "Which subject is called “the language of AI”?", options: ["Maths", "Music", "Sport"], correct: 0 }
+      ],
+      learnedKid: "Maths, computing, science, languages and art all help you work with AI.",
+      learned: "Maths, computing, science, languages, art, economics, psychology and humanities all help you work with AI." },
+
+    { ch: 14, host: "anish", zone: 2, icon: "🔮",
+      secret: "IDEA",
+      words: [{ w: "Pandemic", d: "When an illness spreads to lots of countries at the same time. AI can help spot the first signs." }, { w: "Vaccine", d: "A medicine that teaches your body how to fight an illness before you catch it." }, { w: "Eco-friendly", d: "Kind to the planet: using less energy and making less rubbish." }],
+      title: "Build the future",
+      intro: "Hi, I'm Anish! The future with AI could be incredible, but only if WE make good choices now. Good choice, or not a good idea?",
+      introKid: "Hi, I'm Anish! The future with AI can be great, if we choose well. Good choice, or not a good idea?",
+      self: "The future with AI could be incredible, but only if WE make good choices now. Good choice, or not a good idea?",
+      type: "sort",
+      bins: [ { label: "Good choice", icon: "👍" }, { label: "Not a good idea", icon: "👎" } ],
+      items: [
+        { t: "Energy-efficient data centres", e: "🔋", bin: 0 },
+        { t: "Letting AI decide everything, with no people in charge", e: "🙈", bin: 1 },
+        { t: "Early warnings for pandemics", e: "🩺", bin: 0 },
+        { t: "Believing every idea about the future is a promise", e: "🔮", bin: 1 },
+        { t: "Better recycling", e: "♻️", bin: 0 },
+        { t: "Zero-waste clothing design", e: "👕", bin: 0 }
+      ],
+      learnedKid: "The future isn't decided yet. Our choices today help make it good.",
+      learned: "Ideas for the future are possibilities, not promises. Whether they come true depends on the choices we make now." },
+
+    { ch: 15, host: "bembe", zone: 2, icon: "🧑‍⚖️",
+      secret: "CARE",
+      words: [{ w: "Hallucination", d: "When AI makes something up and says it as if it were true. Check anything that matters." }, { w: "Over-reliance", d: "Depending on AI so much that you stop thinking for yourself." }, { w: "Neural network", d: "An AI made of lots of tiny maths parts joined together in layers." }],
+      title: "Human in the loop",
+      intro: "Hi, I'm Bembe! AI doesn't have a heart or a conscience. WE do. Good AI has humans checking its work. Today, that human is YOU!",
+      introKid: "Hi, I'm Bembe! AI can make mistakes. A person checks its work. Today, that person is YOU!",
+      self: "AI doesn't have a heart or a conscience. WE do. Good AI has humans checking its work. Today, that human is YOU!",
+      type: "check",
+      items: [
+        { t: "7 + 5 = 13", a: false, why: "7 + 5 = 12. AI can miscalculate even simple sums." },
+        { t: "A spider has 8 legs.", a: true, why: "Right, spiders have 8 legs." },
+        { t: "I looked at your photo of a chihuahua. It's a blueberry muffin!", a: false, why: "Image AI can mix up chihuahuas and muffins. Yes, really!" },
+        { t: "The Moon is made of cheese. All scientists agree.", a: false, why: "That's a hallucination: AI made up something that sounds true but isn't." },
+        { t: "Water freezes at 0 °C.", a: true, why: "Right, water freezes at 0 °C." },
+        { t: "You spell it like this: “becuase”.", a: false, why: "It's “because”. AI can spell words wrong, so check everything." }
+      ],
+      learnedKid: "AI can be wrong. When you spot a mistake and say so, you help make it better.",
+      learned: "AI can be wrong. When you spot a mistake and tell someone, you help make it better. That's called Human-in-the-Loop." }
+  ],
+
+  bossSecret: "GR4AI",
+  bossWords: [{ w: "Deep learning", d: "Machine learning with a neural network that has lots of layers. “Deep” means many layers." }, { w: "Reinforcement learning", d: "Learning by trying things out and getting points for good moves." }, { w: "Unsupervised learning", d: "Learning when nobody gives the answers: the AI puts things that are alike into groups." }],
+
+  /* Schlussprüfung: dieselben Fragen wie die Final Challenge im Buch (quizLevels in index.html). */
+  boss: [
+    { ages: [7, 8], group: "ages 7 to 8", questions: [
+      { q: "What does AI stand for?", options: ["Automatic Information", "Advanced Invention", "Artificial Intelligence"], correct: 2 },
+      { q: "Where does AI work?", options: ["In the digital world", "Inside a real brain", "Only in the garden"], correct: 0 },
+      { q: "What do we call the information an AI learns from?", options: ["Data", "Pixels", "Wires"], correct: 0 },
+      { q: "Which of these is hardware, a part you can touch?", options: ["An app", "The keyboard", "A computer game"], correct: 1 },
+      { q: "Which of these uses AI?", options: ["A pencil made of wood", "A book made of paper", "Face unlock on a phone"], correct: 2 },
+      { q: "Which of these can AI NOT do?", options: ["Help forecast the weather", "Hug someone", "Find patterns in data"], correct: 1 },
+      { q: "What should you NEVER tell an AI chatbot?", options: ["Which colour and which animal you like", "Your full name and address", "Your favourite meal"], correct: 1 },
+      { q: "AI sometimes makes up facts. What should you do?", options: ["Always double-check", "Believe it anyway", "Never ask anything again"], correct: 0 },
+      { q: "Who should always be in charge of AI?", options: ["Robots", "The AI itself", "Humans"], correct: 2 },
+      { q: "An AI says something that feels wrong or scary. What should you do?", options: ["Keep it all to myself", "Tell a grown-up I trust", "Keep chatting with the AI"], correct: 1 }
+    ] },
+    { ages: [9, 10], group: "ages 9 to 10", questions: [
+      { q: "How does AI learn, says Tilly?", options: ["It reads one book and knows everything", "It finds patterns in lots of examples", "It understands things exactly like a child does"], correct: 1 },
+      { q: "What is it called when an AI makes up something that sounds true but isn't?", options: ["A glitch in the wires", "A hallucination", "A computer virus"], correct: 1 },
+      { q: "Why do people test an AI on NEW data it has never seen?", options: ["To check that it learned the right thing", "To make the computer run faster", "To give the AI a little rest"], correct: 0 },
+      { q: "How do computers store all their data?", options: ["As letters and colours", "As tiny pictures", "As 0s and 1s"], correct: 2 },
+      { q: "In reinforcement learning, how does an AI learn?", options: ["A teacher shows it the right answers", "It tries things and gets rewarded for good moves", "It finds patterns nobody told it to look for"], correct: 1 },
+      { q: "What is a deepfake?", options: ["A photo taken deep under the sea", "A very powerful computer chip", "A fake video or voice made by AI"], correct: 2 },
+      { q: "Why can an AI treat some people unfairly?", options: ["It was trained on biased data", "It gets tired and grumpy at night", "It simply does not like some people"], correct: 0 },
+      { q: "How can AI help doctors with x-rays and other scans?", options: ["It cooks food in the hospital kitchen", "It helps them spot signs of illness", "It decides on its own what happens to a patient"], correct: 1 },
+      { q: "What can happen if you rely on AI too much?", options: ["You might stop thinking for yourself", "You check everything the AI tells you", "You never use AI at all"], correct: 0 },
+      { q: "Who should always check an AI's work?", options: ["Nobody, AI is always right", "Humans", "Other AIs, on their own"], correct: 1 }
+    ] },
+    { ages: [11, 12], group: "ages 11 to 12", questions: [
+      { q: "A pretend AI learned from pictures where every dog was outside. Now it sees a cat in the garden. What might it guess?", options: ["“Dog”, because it learned the wrong clue: outside means dog", "“Cat”, because it understands animals just like we do", "“Cat”, because it has seen millions of cats before", "Nothing, because an AI can only learn from words"], correct: 0 },
+      { q: "A team tests its AI and finds a mistake. What is the best next step?", options: ["Release it anyway and let users find the problems", "Add more varied examples, retrain it and test again", "Hide the mistake so that nobody gets worried", "Delete all of the data and give up on the idea"], correct: 1 },
+      { q: "A voice message sounds exactly like your friend and asks you for a secret. What is the smartest move?", options: ["Answer, because the voice is proof enough", "Send the secret, but ask them to delete it", "Check another way, together with a grown-up", "Send your address first to test them"], correct: 2 },
+      { q: "An AI chatbot gives you a fact for your school project. What should you do?", options: ["Copy it: AI is always right about facts", "Ask the same AI again: if it repeats it, it's true", "Change a few words so it looks like your own", "Check it in a book or another trusted source"], correct: 3 },
+      { q: "An app uses AI to pick players for a school team, and it almost never picks girls. Which principle of responsible AI is broken?", options: ["Fairness", "Transparency", "Safety", "Privacy"], correct: 0 },
+      { q: "A hospital AI suggests a treatment for a patient. Who should make the final decision?", options: ["The AI, because it has seen more scans", "The doctor, together with the patient", "The fastest computer in the hospital", "Nobody: it should happen automatically"], correct: 1 },
+      { q: "Why are scientists working on “green AI”?", options: ["Green screens are easier for AI to read", "AI only works if it runs on solar power", "Big AIs use lots of electricity and can make lots of CO₂", "Plants cannot grow without the help of AI"], correct: 2 },
+      { q: "What is a smart way to use AI for homework?", options: ["Let AI do all of it, then hand it in", "Ask AI first and copy the best bits", "Never use AI: it is wrong every time", "Try it yourself first, then ask AI, then compare"], correct: 3 },
+      { q: "What does “deep” mean in deep learning?", options: ["The AI thinks especially deep thoughts", "The neural network has many layers", "It was trained deep under the sea", "It has a real brain deep inside it"], correct: 1 },
+      { q: "A music app notices which songs people often play together, without being told what to look for. What kind of learning is this?", options: ["Supervised learning", "Reinforcement learning", "Unsupervised learning", "Binary learning"], correct: 2 }
+    ] }
+  ]
+};
+</script>
+<script src="assets/game.js?v=3ffd968e"></script>
+</body>
+</html>
