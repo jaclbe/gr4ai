@@ -20,7 +20,7 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Speichern ---------- */
-  function fresh() { return { explorer: null, stars: {}, reached: 0, words: [], boss: null, sound: true, met: {}, readAloud: false, name: "", age: null, level: null, metP: {}, secrets: {}, tour: false }; }
+  function fresh() { return { explorer: null, stars: {}, reached: 0, words: [], boss: null, sound: true, met: {}, readAloud: false, name: "", age: null, level: null, metP: {}, secrets: {}, tour: false, trapsMet: {} }; }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
@@ -1319,7 +1319,12 @@
       hud, stage,
       el("div", { class: "g-run-controls" }, [jumpBtn])
     ]));
-    var R = makeRunner({ canvas: canvas, stage: stage, to: to, zone: zone, lvl: LEVELS.indexOf(level()), prog: (to - 1) / NSTOPS, words: words, ex: ex, goal: goal, meets: meets, bitSeq: bitSeq, secret: secret, dropOnBonk: dropOn,
+    var R = makeRunner({ canvas: canvas, stage: stage, to: to, zone: zone, lvl: LEVELS.indexOf(level()), prog: (to - 1) / NSTOPS, words: words, ex: ex, goal: goal, meets: meets, bitSeq: bitSeq, secret: secret, dropOnBonk: dropOn, trapsMet: S.trapsMet || {},
+      onTrapMet: function (tp, txt) {
+        S.trapsMet = S.trapsMet || {}; S.trapsMet[tp] = true; save();
+        tone(520, 0.1, "sine", 0, 0.08); tone(390, 0.16, "sine", 0.09, 0.08);
+        if (S.readAloud && txt) VOICE.play((U.spotNew || "New trap:") + " " + txt, "trap-" + slug(txt));
+      },
       onWordLost: function (w, n) {
         hud.querySelectorAll(".g-wslot").forEach(function (sl) { if (sl.getAttribute("data-w") === w.w) sl.classList.remove("is-got"); });
         hud.querySelector(".g-run-slots").setAttribute("aria-label", fmt(U.runWords, { n: n, t: words.length }));
@@ -1388,11 +1393,18 @@
         }
         function trapsBox() {
           var tr = R._traps ? R._traps() : null; if (!tr || !tr.seen) return null;
+          var list = el("ul", { class: "g-traps-list" }, tr.items.map(function (it) {
+            var x = U.traps[it.tp] || {};
+            return el("li", { class: it.hit ? "is-fell" : "is-ok" }, [
+              el("span", { class: "g-trap-st", text: it.hit ? "✗ " + U.trapFellL : "✓ " + U.trapSpottedL }),
+              el("strong", { text: x.name + ": " }), el("span", { text: "“" + it.txt + "”" }),
+              it.hit ? el("small", { text: x.lesson }) : null
+            ]);
+          }));
           return el("div", { class: "g-trapsbox" }, [
             el("p", { class: "g-check-k", text: "🪤 " + U.trapsTitle }),
             el("p", { class: "g-traps-score", text: tr.fell.length ? fmt(U.trapsScore, { n: tr.spotted, t: tr.seen }) : U.trapsAll }),
-            tr.fell.length ? el("p", { class: "g-muted", text: U.trapsFell }) : null,
-            tr.fell.length ? el("ul", { class: "g-traps-list" }, tr.fell.map(function (k) { var x = U.traps[k] || {}; return el("li", {}, [el("strong", { text: x.name }), el("span", { text: " " + x.lesson })]); })) : null
+            list
           ]);
         }
         function secretBox() {
@@ -1491,7 +1503,8 @@
     var px = 0, py = GROUND, vy = 0, onGround = true, jumps = 0, inv = 0, slow = 0, t = 0, spin = 0, squash = 0, airT = 0, camY = 0, K = 1.2;
     var running = false, done = false, paused = false, raf = 0, last = 0, finishT = 0, shake = 0, dustT = 0;
     var obs = [], plats = [], coins = [], bits = [], bitN = 0, got = [], bonkN = 0, parts = [], floats = [], banner = null;
-    var pops = [], trapsSeen = 0, trapsSpotted = 0, fell = [];
+    var pops = [], trapsSeen = 0, trapsSpotted = 0, fell = [], items = [], spot = null, metTypes = {}, metRun = {};
+    Object.keys(o.trapsMet || {}).forEach(function (k) { metTypes[k] = true; });
     var head = new Image(); head.src = o.ex.img;
     var spr = null;
     if (o.ex.sprite) { spr = {}; Object.keys(o.ex.sprite.frames).forEach(function (k) { var im = new Image(); im.src = o.ex.sprite.base + k + o.ex.sprite.ext; im.onload = function () { if (!running) draw(); }; spr[k] = { img: im, h: o.ex.sprite.frames[k].h, ax: o.ex.sprite.frames[k].ax }; }); }
@@ -1595,7 +1608,11 @@
     var PW = 38, PH = 84, dizzy = 0;
     function loop(now) {
       if (!running) return;
-      var dt = Math.min(0.033, (now - last) / 1000); last = now; t += dt;
+      var rdt = Math.min(0.033, (now - last) / 1000); last = now;
+      // Zeitlupe für den „Spot it!“-Moment, wenn eine neue Falle auftaucht
+      var ts = 1;
+      if (spot) { spot.T += rdt; var e1 = Math.min(1, spot.T / 0.25), e2 = Math.min(1, Math.max(0, (spot.dur - spot.T) / 0.35)); ts = 1 - 0.85 * Math.min(e1, e2); if (spot.T >= spot.dur) spot = null; }
+      var dt = rdt * ts; t += dt;
       step(dt); draw();
       raf = requestAnimationFrame(loop);
     }
@@ -1666,7 +1683,16 @@
       if (banner) { banner.t += dt; if (banner.t > 2.2) banner = null; }
       if (dizzy > 0) dizzy -= dt;
       // Falle übersprungen = erkannt
-      obs.forEach(function (b) { if (b.kind !== "bug" || b.done) return; if (px - PW / 2 > b.x + b.w) { b.done = true; trapsSeen++; if (!b.hit) { trapsSpotted++; pops.push({ x: b.x + b.w / 2, y: GROUND - b.h - 26, t: 0, text: T.ui.spotted || "Spotted!" }); } } });
+      obs.forEach(function (b) { if (b.kind !== "bug" || b.done) return; if (px - PW / 2 > b.x + b.w) { b.done = true; trapsSeen++; items.push({ tp: b.tp, txt: b.txt, hit: !!b.hit }); if (!b.hit) { trapsSpotted++; pops.push({ x: b.x + b.w / 2, y: GROUND - b.h - 26, t: 0, text: T.ui.spotted || "Spotted!" }); } } });
+      // Neue Falle: einmal pro Fallen-Art kurz anhalten (Zeitlupe) und ihren Satz groß zeigen
+      if (!spot && !done) obs.forEach(function (b) {
+        if (spot || b.kind !== "bug" || b.done || b.introd || !b.tp || metTypes[b.tp] || metRun[b.tp]) return;
+        var ahead = b.x - px; if (ahead < 140 || ahead > Math.min(330, W * 0.72 - 60)) return;
+        b.introd = true; metRun[b.tp] = true;
+        var tr = (T.ui.traps || {})[b.tp] || {};
+        spot = { tp: b.tp, txt: b.txt, name: tr.name || "", T: 0, dur: 2.3, b: b };
+        if (o.onTrapMet) o.onTrapMet(b.tp, b.txt);
+      });
       pops.forEach(function (q) { q.t += dt; }); pops = pops.filter(function (q) { return q.t < 1.1; });
       parts = parts.filter(function (p) { return p.life > 0; });
       o.onProgress(Math.min(1, px / L));
@@ -1971,24 +1997,13 @@
         label("COPY", y + 5.5 + pr, 9, "#FFFFFF");
       }
       ctx.restore();
-      // Große, gut lesbare Sprechblase über der Falle (schwebt nur, Treffer zählt nur unten)
-      if (b.txt) {
-        var topY = GROUND - (GROUND - y) * 1.38, isNews = tp === "fakefact";
-        var fsz = 17, pad = 10, maxW = 210;
-        ctx.font = "800 " + fsz + "px Inter, system-ui, sans-serif";
-        var words = b.txt.split(" "), lines = [], cur = "";
-        words.forEach(function (wd) { var tst = cur ? cur + " " + wd : wd; if (ctx.measureText(tst).width > maxW && cur) { lines.push(cur); cur = wd; } else cur = tst; });
-        if (cur) lines.push(cur);
-        var lw = 0; lines.forEach(function (ln2) { lw = Math.max(lw, ctx.measureText(ln2).width); });
-        var head = isNews ? 16 : 0, bw2 = lw + pad * 2, bh2 = lines.length * (fsz + 4) + pad * 1.4 + head, bx2 = cxm - bw2 / 2, by2 = topY - 14 - bh2;
-        ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-        rr(bx2, by2, bw2, bh2, 10); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cxm - 7, by2 + bh2 - 1); ctx.lineTo(cxm, topY - 3); ctx.lineTo(cxm + 7, by2 + bh2 - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(cxm - 6, by2 + bh2 - 3, 12, 4);
-        if (isNews) { ctx.save(); rr(bx2, by2, bw2, bh2, 10); ctx.clip(); ctx.fillStyle = "#FF6B6B"; ctx.fillRect(bx2, by2, bw2, head); ctx.restore(); ctx.strokeStyle = INK; rr(bx2, by2, bw2, bh2, 10); ctx.stroke();
-          ctx.fillStyle = "#FFFFFF"; ctx.font = "900 11px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("NEWS", cxm, by2 + head / 2 + 1); }
-        ctx.fillStyle = INK; ctx.font = "800 " + fsz + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        lines.forEach(function (ln2, li) { ctx.fillText(ln2, cxm, by2 + head + pad * 0.7 + (fsz + 4) * li + (fsz + 4) / 2); });
+      // Kurzes Schild über der Falle: ein Wort, das man im Laufen auf einen Blick liest (der ganze Satz kommt im „Spot it!“-Moment und auf der Ankunftskarte)
+      var sg = ((T.ui.traps || {})[tp] || {}).sign;
+      if (sg) {
+        var topY = GROUND - (GROUND - y) * 1.38;
+        ctx.font = "900 15px Inter, system-ui, sans-serif"; var sw = ctx.measureText(sg).width + 16, sh = 22, sx = cxm - sw / 2, sy = topY - 10 - sh;
+        ctx.fillStyle = "#FFE66D"; ctx.strokeStyle = INK; ctx.lineWidth = 2; rr(sx, sy, sw, sh, 11); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(sg, cxm, sy + sh / 2 + 0.5);
       }
       ctx.lineCap = "butt"; ctx.lineJoin = "miter";
     }
@@ -2190,6 +2205,34 @@
       if (mm.met) { ctx.fillStyle = "#6FEAA1"; ctx.font = "900 16px Inter, system-ui, sans-serif"; ctx.fillText("✓", x + r - 2, py2 - r + 4); }
       ctx.restore();
     }
+    function drawSpot() {
+      if (!spot) return;
+      var a = Math.min(1, spot.T / 0.2, Math.max(0, (spot.dur - spot.T) / 0.3));
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      ctx.globalAlpha = 0.28 * a; ctx.fillStyle = "#081C20"; ctx.fillRect(0, 0, W, VH); ctx.globalAlpha = 1;
+      // Ring um die Falle
+      var cx0 = camX(), bx = spot.b.x + spot.b.w / 2 - cx0, by = GROUND - spot.b.h * 0.7 + off + camY;
+      ctx.globalAlpha = a; ctx.strokeStyle = "#FFE66D"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(bx, by, 44 + Math.sin(spot.T * 8) * 3, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      // Karte mit dem Satz der Falle, groß und still
+      var maxW = Math.min(W - 40, 420), fs = Math.min(26, Math.max(19, W / 22));
+      ctx.font = "800 " + fs + "px Inter, system-ui, sans-serif";
+      var words = ("“" + spot.txt + "”").split(" "), lines = [], cur = "";
+      words.forEach(function (wd) { var tst = cur ? cur + " " + wd : wd; if (ctx.measureText(tst).width > maxW - 36 && cur) { lines.push(cur); cur = wd; } else cur = tst; });
+      if (cur) lines.push(cur);
+      var lw = 0; lines.forEach(function (l2) { lw = Math.max(lw, ctx.measureText(l2).width); });
+      var cw = Math.max(lw + 36, 240), lh = fs * 1.25, ch = 34 + lines.length * lh + 30, cx = W / 2 - cw / 2, cy = Math.max(14, VH * 0.1);
+      var sc = spot.T < 0.2 ? 0.85 + 0.15 * (spot.T / 0.2) : 1;
+      ctx.save(); ctx.translate(W / 2, cy + ch / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -(cy + ch / 2));
+      ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = "#15171A"; ctx.lineWidth = 3; rr(cx, cy, cw, ch, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#15171A"; rr(cx + 6, cy + ch - 2, cw, 6, 3); // harter Schatten unten
+      ctx.font = "900 13px Inter, system-ui, sans-serif"; var kick = "🪤 " + (T.ui.spotNew || "New trap:") + " " + spot.name, kw = ctx.measureText(kick).width + 20;
+      ctx.fillStyle = "#FF6B6B"; rr(W / 2 - kw / 2, cy - 12, kw, 24, 12); ctx.fill(); ctx.strokeStyle = "#15171A"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(kick, W / 2, cy + 0.5);
+      ctx.fillStyle = "#15171A"; ctx.font = "800 " + fs + "px Inter, system-ui, sans-serif";
+      lines.forEach(function (l2, i) { ctx.fillText(l2, W / 2, cy + 26 + lh * i + lh / 2); });
+      ctx.fillStyle = "#1F6F69"; ctx.font = "800 14px Inter, system-ui, sans-serif"; ctx.fillText(T.ui.spotHint || "Spot it!", W / 2, cy + ch - 18);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
     function drawBanner() {
       if (!banner) return;
       var t2 = banner.t, a = t2 < 0.18 ? t2 / 0.18 : t2 > 1.8 ? Math.max(0, (2.2 - t2) / 0.4) : 1;
@@ -2257,6 +2300,7 @@
       drawFront(cx);
       vignette();
       drawBanner();
+      drawSpot();
     }
     function stop() {
       running = false; cancelAnimationFrame(raf);
@@ -2274,7 +2318,7 @@
       } catch (e) {}
       ctx = oc; GROUND = og; W = ow;
     }
-    return { foeIcon: foeIcon, _traps: function () { return { seen: trapsSeen, spotted: trapsSpotted, fell: fell.slice(), lines: obs.filter(function (b) { return b.kind === "bug"; }).map(function (b) { return b.txt; }) }; }, _bits: function () { return bitN; }, start: start, jump: jump, resume: resume, stop: stop, _state: function () { return { px: px, py: py, L: L, done: done, got: got.length, coins: coins.map(function (k) { return { x: k.x, y: k.y, got: k.got }; }), obs: obs.map(function (b) { return { x: b.x, w: b.w, h: b.h }; }), plats: plats, bits: bitN, bonks: bonkN, onGround: onGround, buddyTop: Math.max(buddyMinY() - 10, buddy.y) - buddyH() / 2 + off + camY }; } };
+    return { foeIcon: foeIcon, _traps: function () { return { seen: trapsSeen, spotted: trapsSpotted, fell: fell.slice(), items: items.slice(), lines: obs.filter(function (b) { return b.kind === "bug"; }).map(function (b) { return b.txt; }) }; }, _spot: function () { return spot ? spot.tp : null; }, _bits: function () { return bitN; }, start: start, jump: jump, resume: resume, stop: stop, _state: function () { return { px: px, py: py, L: L, done: done, got: got.length, coins: coins.map(function (k) { return { x: k.x, y: k.y, got: k.got }; }), obs: obs.map(function (b) { return { x: b.x, w: b.w, h: b.h }; }), plats: plats, bits: bitN, bonks: bonkN, onGround: onGround, buddyTop: Math.max(buddyMinY() - 10, buddy.y) - buddyH() / 2 + off + camY }; } };
   }
 
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

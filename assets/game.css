@@ -940,3 +940,8 @@ a{color:var(--gold)}
 .g-traps-list{margin:6px 0 0;padding:0;list-style:none;text-align:left;display:grid;gap:6px}
 .g-traps-list li{padding:8px 10px;border-radius:12px;background:#FFF7C9;color:#5A4300;font:600 15px/1.4 var(--body)}
 .g-traps-list strong{color:#15171A}
+.g-traps-list li{display:block;background:#F2F7F7;color:#15171A}
+.g-traps-list li.is-fell{background:#FFF7C9;color:#5A4300}
+.g-trap-st{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;font:800 13px/1.5 var(--body);background:#4ECDC4;color:#0B2A2A}
+.g-traps-list li.is-fell .g-trap-st{background:#FF6B6B;color:#15171A}
+.g-traps-list small{display:block;margin-top:4px;font:600 14px/1.4 var(--body)}
