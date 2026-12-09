@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
 <link rel="stylesheet" href="assets/fonts/fonts.css">
-<link rel="stylesheet" href="assets/game.css?v=eb51eb1c">
+<link rel="stylesheet" href="assets/game.css?v=f79ea909">
 <script src="assets/stats.js" defer></script>
 </head>
 <body>
@@ -42,6 +42,7 @@ window.GR4AI_GAME = {
   ui: {
     title: "The GR4AI Quest",
     logo: ["The", "GR4AI", "Quest"],
+    logoSub: "Get Ready For AI",
     tagline: "A game about AI with the gang",
     story: "GR4AI, the AI cloud, wants to become a really good helper. But a good AI needs good people! Travel with the gang to 15 stops. At every stop a friend has a challenge for you. Win a badge, and the cloud learns something new.",
     start: "Let's go!",
@@ -84,14 +85,69 @@ window.GR4AI_GAME = {
     starsLine: { 3: "Three stars! No mistakes at all.", 2: "Two stars! Just a slip or two.", 1: "One star! Play again for more stars." },
     cloudLearns: "The AI cloud learned:",
     sortHow: "Where does it go? Tap a box.",
-    orderHow: "Tap the steps in the right order.",
+    orderHow: "Which step comes first? Tap the steps one by one, in the right order.",
+    orderWrong: "Not yet! Which step comes {n}?",
+    ordinals: ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"],
     orderLeft: "Next step?",
     matchHow: "Tap a card on the left, then the one that belongs with it.",
     learnHow: "Meet them first. Remember who does what!",
     meetKicker: "You met an expert",
     meetGo: "Got it!",
     meetNext: "Next",
-    meetHint: "Experts are waiting along the way. Listen to what they do!",
+    meetHint: "Experts are waiting along the way. Run past them to say hello!",
+    // Fallen: was einem Kind passieren kann, das nicht KI-kompetent ist (je Zone, aus dem Guide)
+    traps: {
+      believe: { name: "Made-up answer", say: "AI can make things up!", lesson: "AI can sound very sure and still be wrong. Always check.", texts: ["Penguins fly!", "Cats bark!", "The sun is cold!"] },
+      friend: { name: "Fake friend", say: "AI can't be a real friend!", lesson: "AI can chat, but it can't care about you. Real friends are people." },
+      fakefact: { name: "Fake fact", say: "Check before you believe!", lesson: "Not everything you read is true. Check it in a book or another good source.", texts: ["Sharks fly!", "Fish can talk!"] },
+      deepfake: { name: "Deepfake", say: "That video was fake!", lesson: "AI can make videos of people saying things they never said." },
+      voice: { name: "Fake voice", say: "Voices can be faked!", lesson: "AI can copy a voice. If a call asks for a secret, hang up and tell a grown-up." },
+      prize: { name: "Prize trick", say: "Never share your address!", lesson: "Never type your address, phone number or full name to win a prize." },
+      copy: { name: "Copy button", say: "Think for yourself first!", lesson: "Try it yourself first. AI can help, but your brain does the learning." }
+    },
+    trapZones: [["believe"], ["friend", "fakefact"], ["deepfake", "voice", "prize", "copy"]],
+    trapsIntro: [
+      "Watch out for made-up answers! Jump over them.",
+      "Watch out for fake friends and fake facts! Jump over them.",
+      "Watch out for deepfakes, fake voices, prize tricks and the copy button! Jump over them."
+    ],
+    spotted: "Spotted!",
+    trapsTitle: "AI traps on the way",
+    trapsScore: "You spotted {n} of {t} traps.",
+    trapsAll: "You spotted every trap. Great thinking!",
+    trapsFell: "You fell for these. Remember:",
+    chatHow: "You're chatting with an AI. Is this message OK to send, or should it stay private?",
+    chatBot: "Hi! I'm a chatbot. What would you like to tell me?",
+    chatYou: "You are about to send:",
+    moreSoon: "More friends are coming soon!",
+    tourTitle: "Your tools",
+    tourBadges: "Badges: one for every stop you finish.",
+    tourWords: "Word coins: words you catch in the runs. Tap to open your word bag.",
+    tourRead: "Read aloud: the game reads the texts to you.",
+    tourSound: "Sound on or off.",
+    tourMenu: "Menu: change explorer, see the experts you met, or start again.",
+    tourOk: "Got it!",
+    runDropHint: "Careful: if you fall for a trap, you drop your last word coin. Catch it again!",
+    runDropped: "Oops! Catch that coin!",
+    cloudLevel: "Cloud level {n} of 5",
+    cloudNext: "{k} more ★ and the cloud grows",
+    cloudMax: "The cloud is fully grown!",
+    cloudGrew: "The cloud grew! Now it's level {n} of 5.",
+    secretsTitle: "Secret words you decoded",
+    secretsNone: "Decode secret words in the runs after stop 4.",
+    hintBtn: "Hint ({n} left)",
+    hintInfo: "Your {w} word coins give you {n} hints. A hint takes away one wrong answer.",
+    hintNone: "Tip: every 10 word coins give you a hint for this challenge.",
+    runBitsNew: "New! Collect 0s and 1s, like the bulbs at stop 4. Every 8 bits make 1 letter of a secret word.",
+    runBitsKid: "Collect 0s and 1s to spell a secret word!",
+    runHowKid: "Tap to jump. Tap again in the air to jump even higher!",
+    runAgain: "Run again",
+    runAgainHint: "Run again to catch the words you missed!",
+    xpsTitle: "Experts you met",
+    xpsHint: "Tap an expert to read what they do.",
+    xpsNone: "You will meet experts on the way to stop 6.",
+    bagMissed: "Missed on the way to stop {n}:",
+    bagMissedBoss: "Missed on the way to the Professors:",
     learnNext: "Next",
     learnGo: "Now match them!",
     back: "Back",
@@ -121,7 +177,7 @@ window.GR4AI_GAME = {
     runWaitingBoss: "The Professors are waiting for you!",
     runGoalBoss: "Finish",
     runCheer: "Let's go!",
-    runOops: "Oops, a glitch!",
+    runOops: "Oops! Jump higher!",
     runYay: "We made it!",
     jump: "Jump",
     runWords: "Words {n} of {t}",
@@ -144,7 +200,7 @@ window.GR4AI_GAME = {
     runCheckRight: "Right! You know your new words.",
     runMeet: "Meet {name}",
     runMeetBoss: "Meet the Professors",
-    runBonk: "Oops, a glitch!",
+    runBonk: "Oops! Jump higher!",
     wordBag: "Word bag: {n}",
     wordBagTitle: "Your word bag",
     wordBagEmpty: "Collect word coins on your runs!",
@@ -153,8 +209,16 @@ window.GR4AI_GAME = {
     bossTitle: "The Professors' Challenge",
     bossIntro: "You made it! The nine professors from around the world have one last challenge for you: ten questions about everything you learned.",
     ageAsk: "How old are you?",
+    changeAge: "Change age",
     ageWhy: "So we can choose the right texts and questions for you.",
     ageChange: "Change",
+    readMore: "Read more",
+    readLess: "Show less",
+    notQuite: "Not quite!",
+    mapBack: "Map",
+    levelAsk: "Jump and run level",
+    levelWhy: "The runs also get a little harder with every stop.",
+    levels: ["Easy", "Normal", "Hard"],
     ageNote: "You'll get the questions for {g}.",
     bossStart: "Start the challenge",
     bossQ: "Question {n} of {t}",
@@ -225,9 +289,9 @@ window.GR4AI_GAME = {
     teachBadHow: "Imagine someone labelled every cat as a dog, and every dog as a cat. Here is what the AI would guess:",
     teachMoral: "Wrong labels, wrong AI! That's why people check the data an AI learns from.",
     teachOrderGo: "Last part",
-    teachOrderHow: "You just did these steps yourself! Put them in the right order.",
+    teachOrderHow: "You just did these steps yourself! Tap them one by one, starting with the step that comes first.",
     stopYou: "{name}, that's you!",
-    selfHost: "GR4AI here! {name}, this is your own stop, so I'm hosting it today."
+    selfHost: "{name}, this is your own stop, so I'm your host today!"
   },
 
   cloud: { name: "GR4AI", img: "assets/ai-cloud.png" },
@@ -273,14 +337,14 @@ window.GR4AI_GAME = {
       type: "sort",
       bins: [ { label: "Physical world", icon: "🌍" }, { label: "Digital world", icon: "🤖" } ],
       items: [
-        { t: "Singing a song to a friend", e: "🎤", bin: 0 },
-        { t: "An email", e: "📧", bin: 1 },
-        { t: "Your brain", e: "🧠", bin: 0 },
-        { t: "Computer code", e: "💻", bin: 1 },
-        { t: "A drawing on paper", e: "🖍️", bin: 0 },
-        { t: "A photo file on a phone", e: "📱", bin: 1 },
-        { t: "Words you say out loud", e: "🗣️", bin: 0 },
-        { t: "Artificial Intelligence", e: "🤖", bin: 1 }
+        { t: "Singing a song to a friend", e: "🎤", bin: 0, why: "You sing with your real voice, right there in the room." },
+        { t: "An email", e: "📧", bin: 1, why: "An email is data. It travels through the internet." },
+        { t: "Your brain", e: "🧠", bin: 0, why: "Your brain is a real part of your body. It is not a computer." },
+        { t: "Computer code", e: "💻", bin: 1, why: "Code is instructions written for computers." },
+        { t: "A drawing on paper", e: "🖍️", bin: 0, why: "You can touch paper and pencils. They are real things." },
+        { t: "A photo file on a phone", e: "📱", bin: 1, why: "A photo file is data: lots of numbers stored on the phone." },
+        { t: "Words you say out loud", e: "🗣️", bin: 0, why: "Spoken words are sounds in the air around you." },
+        { t: "Artificial Intelligence", e: "🤖", bin: 1, why: "AI is made of computer code and data, so it lives in the digital world." }
       ],
       learnedKid: "You can touch things in the real world. AI lives inside computers, in the digital world.",
       learned: "We live in the physical world. AI works in the digital world, with data, code and numbers." },
@@ -363,14 +427,14 @@ window.GR4AI_GAME = {
       type: "sort",
       bins: [ { label: "AI can", icon: "✅" }, { label: "AI can't", icon: "🚫" } ],
       items: [
-        { t: "Find patterns in data", e: "🔍", bin: 0 },
-        { t: "Hug someone", e: "🤗", bin: 1 },
-        { t: "Help forecast the weather", e: "⛅", bin: 0 },
-        { t: "Be a real friend", e: "💛", bin: 1 },
-        { t: "Do big calculations very quickly", e: "🧮", bin: 0 },
-        { t: "Really feel happy or sad", e: "😢", bin: 1 },
-        { t: "Help doctors spot illness in scans", e: "🩻", bin: 0 },
-        { t: "Decide for us what is right and wrong", e: "⚖️", bin: 1 }
+        { t: "Find patterns in data", e: "🔍", bin: 0, why: "Finding patterns is what AI is best at." },
+        { t: "Hug someone", e: "🤗", bin: 1, why: "AI has no body and no arms. Only people (and pets!) can hug." },
+        { t: "Help forecast the weather", e: "⛅", bin: 0, why: "AI looks at lots of weather data and spots what usually comes next." },
+        { t: "Be a real friend", e: "💛", bin: 1, why: "AI can chat, but it does not care about you the way a friend does." },
+        { t: "Do big calculations very quickly", e: "🧮", bin: 0, why: "Computers can do millions of sums in one second." },
+        { t: "Really feel happy or sad", e: "😢", bin: 1, why: "AI can use happy or sad words, but it does not feel anything." },
+        { t: "Help doctors spot illness in scans", e: "🩻", bin: 0, why: "AI can spot tiny changes in scans. The doctor still decides." },
+        { t: "Decide for us what is right and wrong", e: "⚖️", bin: 1, why: "Right and wrong is for people to decide, not AI." }
       ],
       learnedKid: "AI is fast with numbers and patterns. Feelings and friendship are for people.",
       learned: "AI is great at patterns, numbers and speed. Feelings, friendship and deciding what is right are for people." },
@@ -385,30 +449,35 @@ window.GR4AI_GAME = {
       meet: [
         { name: "Prof. Alfredo", img: "assets/prof-alfredo.jpg", s: "Brazil", e: "🌳",
           hi: "Olá! I'm Prof. Alfredo, and I look after the Amazon rainforest.",
+          kid: "I look after the Amazon rainforest. Satellites take photos of the forest from space. My AI compares old and new photos and shows where trees have been cut down. Then rangers go and check.",
           pages: [
             [ { h: "My job", t: "I protect the Amazon, the biggest rainforest on Earth, and the animals that live there." }, { h: "How AI helps", t: "Satellites take pictures of the forest from space every few days. My AI compares the new pictures with the old ones and spots where trees have suddenly disappeared. Then it sends an alert to the rangers." } ],
             [ { h: "Did you know?", t: "The Amazon is home to about one in every ten kinds of animals and plants we know. Some AIs even listen to the forest through microphones and can hear a chainsaw far away." }, { h: "Remember", t: "AI can spot a change, but it can't see why it happened. People go there, check, and decide what to do." } ]
           ] },
         { name: "Prof. Callaghan", img: "assets/prof-callaghan.jpg", s: "Canada", e: "🧠",
           hi: "Hello! I'm Prof. Callaghan, and I study the brain.",
+          kid: "I help doctors find an illness that makes remembering hard. My AI has looked at thousands of brain pictures and can spot tiny changes. But the doctor always makes the decision.",
           pages: [
             [ { h: "My job", t: "I help doctors find Alzheimer's disease early. It's an illness that slowly makes remembering and thinking harder, mostly in older people." }, { h: "How AI helps", t: "My AI has looked at thousands of brain scans that doctors labelled. It learned to notice tiny changes, like a part of the brain getting a little smaller, that are very hard to see with your eyes alone." } ],
             [ { h: "Did you know?", t: "Finding the illness early gives people and their families more time to plan, to look after their health, and to try treatments that can help." }, { h: "Remember", t: "The AI only makes a suggestion. The doctor looks at the scan too, talks with the patient, and makes the decision." } ]
           ] },
         { name: "Prof. Merab", img: "assets/prof-merab.jpg", s: "UAE", e: "🗣️",
           hi: "Marhaba! I'm Prof. Merab, and I love languages.",
+          kid: "I help people who speak rare languages use the internet. AI learns languages from lots of text, but some languages have very little. So we record people speaking to help the AI learn.",
           pages: [
             [ { h: "My job", t: "I build translation tools, so that people who speak rare languages can use the internet and talk to the world too." }, { h: "How AI helps", t: "Translation AI learns from huge amounts of text that already exists in two languages. But rare languages have very few books and websites, so there is little data to learn from. My team records people speaking and works with them to collect more." } ],
             [ { h: "Did you know?", t: "People around the world speak more than 7,000 languages. Many of them are spoken by only a few thousand people, and some could disappear if nobody records them." }, { h: "Remember", t: "Translation AI can get words wrong or miss a joke or a feeling. For important messages, ask someone who really speaks the language." } ]
           ] },
         { name: "Prof. Goldilocks", img: "assets/prof-goldilocks.jpg", s: "New Zealand", e: "💊",
           hi: "Kia ora! I'm Prof. Goldilocks, and I'm a chemist.",
+          kid: "I help find new medicines. A medicine has to fit a part of your body, like a key fits a lock. AI guesses those shapes very fast. Every medicine is still tested carefully.",
           pages: [
             [ { h: "My job", t: "I help find new medicines. Making a brand-new medicine usually takes 10 to 15 years." }, { h: "How AI helps", t: "Medicines work a bit like a key in a lock: they have to fit tiny parts of our body called proteins. AI can predict the shape of a protein, so we can guess much faster which medicine might fit." } ],
             [ { h: "Did you know?", t: "AI has already predicted the shapes of more than 200 million proteins. Scientists used to need months or even years to find out just one." }, { h: "Remember", t: "Every new medicine still has to be tested very carefully before doctors are allowed to give it to anyone. AI speeds up the search, not the safety checks." } ]
           ] },
         { name: "Prof. Bernard", img: "assets/prof-bernard.jpg", s: "Ghana", e: "📚",
           hi: "Akwaaba! I'm Prof. Bernard, and I work with schools.",
+          kid: "I help teachers in Africa use AI. An AI practice tool sees when you are stuck and gives you an easier step. The teacher is still the most important helper.",
           pages: [
             [ { h: "My job", t: "I help teachers use AI, so more children in Africa can learn in the way that works best for them." }, { h: "How AI helps", t: "In a big class, one teacher can't sit next to every child. An AI practice tool notices when you're stuck and gives you an easier step, and when you're ready, it gives you a harder one. It also shows the teacher who needs help." } ],
             [ { h: "Did you know?", t: "This is called personalised learning: the lesson adapts to you, like a game that changes its level to fit you." }, { h: "Remember", t: "AI doesn't replace the teacher. Teachers are still the best ones to help you learn and grow." } ]
@@ -513,17 +582,17 @@ window.GR4AI_GAME = {
       intro: "Nicola here again! Good AI must be safe and fair. And YOU can stay safe too. What is OK to tell an AI chatbot, and what should stay private?",
       introKid: "Nicola here again! Some things are OK to tell an AI. Some must stay private. Can you tell which?",
       self: "Good AI must be safe and fair. And YOU can stay safe too. What is OK to tell an AI chatbot, and what should stay private?",
-      type: "sort",
+      type: "sort", skin: "chat",
       bins: [ { label: "OK to share", icon: "👍" }, { label: "Keep it private", icon: "🔒" } ],
       items: [
-        { t: "Your favourite colour", e: "🎨", bin: 0 },
-        { t: "Your full name", e: "🪪", bin: 1 },
-        { t: "A question about dinosaurs", e: "🦕", bin: 0 },
-        { t: "Your home address", e: "🏠", bin: 1 },
-        { t: "Your phone number", e: "📞", bin: 1 },
-        { t: "Which animal you like", e: "🐼", bin: 0 },
-        { t: "The name of your school", e: "🏫", bin: 1 },
-        { t: "A photo of your friends", e: "🤳", bin: 1 }
+        { t: "Your favourite colour", e: "🎨", bin: 0, why: "A favourite colour does not tell anyone who you are or where you live.", msg: "My favourite colour is green! 💚" },
+        { t: "Your full name", e: "🪪", bin: 1, why: "Your full name can help strangers find you. Keep it private.", msg: "My name is Mia Rose Miller." },
+        { t: "A question about dinosaurs", e: "🦕", bin: 0, why: "Asking about dinosaurs is fine. It says nothing about you.", msg: "Which dinosaur was the biggest? 🦕" },
+        { t: "Your home address", e: "🏠", bin: 1, why: "Your address shows where you live. Never share it with an AI.", msg: "I live at 12 Maple Road, flat 3." },
+        { t: "Your phone number", e: "📞", bin: 1, why: "With your number, strangers could contact you. Keep it private.", msg: "Text me at 0123 456 789!" },
+        { t: "Which animal you like", e: "🐼", bin: 0, why: "Liking cats or pandas is safe to share. It does not show who you are.", msg: "I love pandas! 🐼" },
+        { t: "The name of your school", e: "🏫", bin: 1, why: "Your school's name shows where you are every day. Keep it private.", msg: "I go to Hill Park Primary School." },
+        { t: "A photo of your friends", e: "🤳", bin: 1, why: "Your friends' faces belong to them. Ask them and an adult first.", msg: "Here's a photo of me and my friends 📷" }
       ],
       learnedKid: "Never tell an AI your full name, address, school or phone number. AI is a tool, not a friend.",
       learned: "Never share your full name, address, school or phone number with an AI chatbot. AI is a tool, not a friend." },
@@ -573,12 +642,12 @@ window.GR4AI_GAME = {
       type: "sort",
       bins: [ { label: "Good choice", icon: "👍" }, { label: "Not a good idea", icon: "👎" } ],
       items: [
-        { t: "Energy-efficient data centres", e: "🔋", bin: 0 },
-        { t: "Letting AI decide everything, with no people in charge", e: "🙈", bin: 1 },
-        { t: "Early warnings for pandemics", e: "🩺", bin: 0 },
-        { t: "Believing every idea about the future is a promise", e: "🔮", bin: 1 },
-        { t: "Better recycling", e: "♻️", bin: 0 },
-        { t: "Zero-waste clothing design", e: "👕", bin: 0 }
+        { t: "Energy-efficient data centres", e: "🔋", bin: 0, why: "AI needs lots of electricity. Using less is better for the planet." },
+        { t: "Letting AI decide everything, with no people in charge", e: "🙈", bin: 1, why: "People should always stay in charge. AI can make mistakes." },
+        { t: "Early warnings for pandemics", e: "🩺", bin: 0, why: "AI can spot early signs of an illness spreading, so people can act fast." },
+        { t: "Believing every promise people make about future AI", e: "🔮", bin: 1, why: "Not every promise comes true. Check where the information comes from." },
+        { t: "Better recycling", e: "♻️", bin: 0, why: "AI can help sort rubbish, so more of it gets recycled." },
+        { t: "Zero-waste clothing design", e: "👕", bin: 0, why: "AI can plan clothes so that no fabric is wasted." }
       ],
       learnedKid: "The future isn't decided yet. Our choices today help make it good.",
       learned: "Ideas for the future are possibilities, not promises. Whether they come true depends on the choices we make now." },
@@ -647,6 +716,6 @@ window.GR4AI_GAME = {
   ]
 };
 </script>
-<script src="assets/game.js?v=3ffd968e"></script>
+<script src="assets/game.js?v=c2408df5"></script>
 </body>
 </html>

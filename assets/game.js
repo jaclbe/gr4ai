@@ -20,7 +20,7 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Speichern ---------- */
-  function fresh() { return { explorer: null, stars: {}, reached: 0, words: [], boss: null, sound: true, met: {}, readAloud: false, name: "", age: null }; }
+  function fresh() { return { explorer: null, stars: {}, reached: 0, words: [], boss: null, sound: true, met: {}, readAloud: false, name: "", age: null, level: null, metP: {}, secrets: {}, tour: false }; }
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
@@ -60,11 +60,14 @@
   // Wer eine Station leitet. Ist es das gewählte Kind selbst, übernimmt die Wolke (niemand trifft sich selbst).
   // Alter 7 oder 8: kürzere, einfachere Texte (introKid, learnedKid)
   function young() { return !!(S.age && S.age <= 8); }
+  // Schwierigkeit im Jump & Run: selbst gewählt, sonst nach Alter (7–8 leicht, 9–10 normal, 11–12 schwer)
+  var LEVELS = ["easy", "normal", "hard"];
+  function level() { return LEVELS.indexOf(S.level) >= 0 ? S.level : (S.age ? (S.age <= 8 ? "easy" : S.age <= 10 ? "normal" : "hard") : "normal"); }
   function introOf(l) { return young() && l.introKid ? l.introKid : l.intro; }
   function learnedOf(l) { return young() && l.learnedKid ? l.learnedKid : l.learned; }
   function stopHost(l) {
     var ex = S.explorer && host(S.explorer);
-    if (ex && l.host === ex.id) return { name: T.cloud.name, img: T.cloud.img, cloud: true, standIn: true, intro: fmt(U.selfHost, { name: ex.name }) + " " + (young() && l.introKid ? l.introKid.replace(/^[^!]*!\s*/, "") : (l.self || l.intro.replace(/^[^!]*!\s*/, ""))) };
+    if (ex && l.host === ex.id) return { name: T.cloud.name, img: T.cloud.img, cloud: true, standIn: true, intro: (young() && l.introKid ? l.introKid.replace(/^[^!]*!\s*/, "") : (l.self || l.intro.replace(/^[^!]*!\s*/, ""))) + " " + fmt(U.selfHost, { name: ex.name }) };
     var h = host(l.host); var o = {}; for (var k in h) o[k] = h[k]; o.intro = introOf(l); return o;
   }
   function host(id) {
@@ -75,12 +78,35 @@
   function won(n) { return (S.stars[n] || 0) > 0; }
   function badgeCount() { var c = 0; for (var i = 1; i <= NSTOPS; i++) if (won(i)) c++; return c; }
   function starCount() { var c = 0; for (var i = 1; i <= NSTOPS; i++) c += S.stars[i] || 0; return c; }
+  // Die Wolke wächst mit den Sternen (Stufe 1 bis 5)
+  var CLOUD_AT = [0, 8, 18, 30, 42];
+  function cloudLevel(n) { n = n === undefined ? starCount() : n; var lv = 1; for (var i = 1; i < CLOUD_AT.length; i++) if (n >= CLOUD_AT[i]) lv = i + 1; return lv; }
+  function cloudLine() { var lv = cloudLevel(), n = starCount(); return lv >= CLOUD_AT.length ? U.cloudMax : fmt(U.cloudNext, { k: CLOUD_AT[lv] - n }); }
+  function hintCount() { return Math.min(3, Math.floor(S.words.length / 10)); }
   function rightWord() { var r = U.rightMore || [U.right]; return r[Math.floor(Math.random() * r.length)]; }
   function avatar(src, cls, alt) { return el("img", { class: "g-av " + (cls || ""), src: src, alt: alt || "", width: 96, height: 96, loading: "lazy", decoding: "async" }); }
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   // Breitbild (Laptop, Tablet quer): eigene Anordnung für Karte, Stationen und Lauf. Telefone bleiben, wie sie sind.
   var WIDE = window.matchMedia ? window.matchMedia("(min-width:1024px) and (min-height:600px)") : null;
   function isWide() { return !!(WIDE && WIDE.matches); }
+  // „Get Ready For AI“ genau so breit wie „GR4AI“: Buchstabenabstand messen und anpassen
+  function fitLogoSub() {
+    var mark = document.querySelector(".g-logo-mark"); if (!mark) return;
+    var big = mark.querySelector(".g-logo-big"), sub = mark.querySelector(".g-logo-sub"), inner = sub && sub.querySelector("span"); if (!big || !inner) return;
+    sub.style.fontSize = ""; inner.style.letterSpacing = "0px"; inner.style.marginRight = "0px";
+    var W = big.getBoundingClientRect().width, w = inner.getBoundingClientRect().width, n = inner.textContent.length;
+    var f = parseFloat(getComputedStyle(sub).fontSize);
+    if (!W || !w || !f || n < 2) return;
+    // Schrift so groß, dass bei ~0.16em Abstand die Breite passt (12 bis 40 px), Rest über den Abstand
+    var f2 = Math.max(12, Math.min(40, W / (w / f + (n - 1) * 0.16)));
+    sub.style.fontSize = f2 + "px";
+    w = inner.getBoundingClientRect().width;
+    var ls = Math.max(0, (W - w) / (n - 1));
+    inner.style.letterSpacing = ls + "px"; inner.style.marginRight = (-ls) + "px";
+  }
+  window.addEventListener("resize", function () { fitLogoSub(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLogoSub);
+
   /* ---------- Vorlesen: aufgenommene GR4AI-Stimme, wenn es eine Aufnahme gibt, sonst die Stimme des Geräts ---------- */
   var VOICE = (function () {
     var audio = null, btnCur = null, synth = window.speechSynthesis || null;
@@ -224,13 +250,27 @@
     if (o.onClose) o.onClose();
     if (o.back && o.back.focus && document.contains(o.back)) o.back.focus();
   }
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openSheet) closeSheet(); });
+  document.addEventListener("keydown", function (e) {
+    if (!openSheet) return;
+    if (e.key === "Escape") { closeSheet(); return; }
+    // Tab bleibt im offenen Fenster (vorher wanderte der Fokus auf die Seite dahinter)
+    if (e.key === "Tab") {
+      var card = openSheet.wrap.querySelector(".g-sheet-card"); if (!card) return;
+      var f = Array.prototype.filter.call(card.querySelectorAll("button, a[href], input, textarea, select, [tabindex]:not([tabindex='-1'])"), function (x) { return !x.disabled && x.offsetParent !== null; });
+      if (!f.length) { e.preventDefault(); return; }
+      var first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (!card.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   function menu() {
     var body = el("div", { class: "g-menu" }, [
       el("button", { class: "g-btn", type: "button", text: "🗺️ " + U.backToMap, onclick: function () { closeSheet(); go("#map"); } }),
       el("button", { class: "g-btn", type: "button", text: "🧑‍🤝‍🧑 " + U.changeExplorer, onclick: function () { closeSheet(); go("#pick"); } }),
       el("button", { class: "g-btn", type: "button", text: "🪙 " + U.wordBagTitle, onclick: function () { closeSheet(); wordBag(); } }),
+      el("button", { class: "g-btn", type: "button", text: "🧑‍🔬 " + U.xpsTitle, onclick: function () { closeSheet(); expertsSheet(); } }),
       el("a", { class: "g-btn", href: T.bookUrl, text: "📚 " + U.home }),
       el("button", { class: "g-btn g-btn-ghost", type: "button", text: "↺ " + U.newGame, onclick: function () { closeSheet(); askReset(); } })
     ]);
@@ -283,7 +323,18 @@
       if (S.words.indexOf(w.w) < 0) return;
       list.appendChild(el("dt", { text: "🪙 " + w.w })); list.appendChild(el("dd", { text: w.d }));
     });
-    sheet(U.wordBagTitle + " (" + S.words.length + "/" + all.length + ")", S.words.length ? list : el("p", { class: "g-muted", text: U.wordBagEmpty }));
+    // Verpasste Wörter je Lauf, mit „Run again“
+    var miss = el("div", { class: "g-bag-miss" });
+    LV.forEach(function (l, i) {
+      var n = i + 1; if (S.reached < n) return;
+      var mw = (l.words || []).filter(function (w) { return S.words.indexOf(w.w) < 0; });
+      if (mw.length) miss.appendChild(el("div", { class: "g-again" }, [el("p", {}, [el("span", { text: fmt(U.bagMissed, { n: n }) + " " }), el("b", { text: mw.map(function (w) { return w.w; }).join(", ") })]), el("button", { class: "g-btn", type: "button", text: "↺ " + U.runAgain, onclick: function () { replayRun(n); } })]));
+    });
+    if (S.reached >= BOSS) {
+      var mb = (T.bossWords || []).filter(function (w) { return S.words.indexOf(w.w) < 0; });
+      if (mb.length) miss.appendChild(el("div", { class: "g-again" }, [el("p", {}, [el("span", { text: U.bagMissedBoss + " " }), el("b", { text: mb.map(function (w) { return w.w; }).join(", ") })]), el("button", { class: "g-btn", type: "button", text: "↺ " + U.runAgain, onclick: function () { replayRun(BOSS); } })]));
+    }
+    sheet(U.wordBagTitle + " (" + S.words.length + "/" + all.length + ")", el("div", {}, [S.words.length ? list : el("p", { class: "g-muted", text: U.wordBagEmpty }), miss.children.length ? miss : null, S.reached >= 5 ? secretsBox() : null]));
   }
 
   function screen(cls, withTop) {
@@ -301,7 +352,7 @@
   function focusMain() { var m = document.getElementById("g-main"); if (m) try { m.focus({ preventScroll: true }); } catch (e) {} }
 
   /* ---------- Titel ---------- */
-  function cloudOrb(cls) { return el("div", { class: "g-orb " + (cls || "") }, [el("img", { src: T.cloud.img, alt: "", width: 900, height: 421 })]); }
+  function cloudOrb(cls) { return el("div", { class: "g-orb is-lv" + cloudLevel() + " " + (cls || "") }, [el("img", { src: T.cloud.img, alt: "", width: 900, height: 421 })]); }
   function renderTitle() {
     var m = screen("is-title", false);
     var started = !!S.explorer;
@@ -315,7 +366,7 @@
       el("div", { class: "g-title-inner" }, [
         el("a", { class: "g-title-back", href: T.bookUrl, text: "← " + U.home }),
         cloudOrb("g-orb-hero"),
-        el("h1", { class: "g-logo", "aria-label": U.title }, lg.length === 3 ? [el("span", { class: "g-logo-sm", text: lg[0] }), el("span", { class: "g-logo-big", text: lg[1] }), el("span", { class: "g-logo-q", text: lg[2] })] : [el("span", { class: "g-logo-big", text: U.title })]),
+        el("h1", { class: "g-logo", "aria-label": U.title }, lg.length === 3 ? [el("span", { class: "g-logo-sm", text: lg[0] }), el("span", { class: "g-logo-mark" }, [el("span", { class: "g-logo-big", text: lg[1] }), U.logoSub ? el("span", { class: "g-logo-sub" }, [el("span", { text: U.logoSub })]) : null]), el("span", { class: "g-logo-q", text: lg[2] })] : [el("span", { class: "g-logo-big", text: U.title })]),
         el("p", { class: "g-tagline", text: U.tagline }),
         el("p", { class: "g-story", text: U.story }),
         el("div", { class: "g-actions" }, [
@@ -324,6 +375,7 @@
         ])
       ])
     ]));
+    requestAnimationFrame(fitLogoSub);
   }
 
   /* ---------- Entdecker wählen ---------- */
@@ -380,10 +432,22 @@
       } });
       ageRow.appendChild(b);
     });
-    var ageBox = el("div", { class: "g-pick-age" }, [el("h2", { class: "g-h2", text: U.ageAsk }), el("p", { class: "g-muted", text: U.ageWhy }), ageRow]);
+    var lvlRow = el("div", { class: "g-levels", role: "radiogroup", "aria-label": U.levelAsk });
+    function paintLevels() {
+      lvlRow.innerHTML = "";
+      LEVELS.forEach(function (k, i) {
+        var on = level() === k;
+        lvlRow.appendChild(el("button", { class: "g-level" + (on ? " is-on" : ""), type: "button", role: "radio", "aria-checked": on ? "true" : "false", onclick: function () { S.level = k; save(); sfx.tap(); paintLevels(); } },
+          [el("span", { class: "g-level-ic", "aria-hidden": "true", text: ["🐢", "🏃", "⚡"][i] }), el("strong", { text: U.levels[i] })]));
+      });
+    }
+    paintLevels();
+    ageRow.addEventListener("click", function () { if (!S.level) paintLevels(); });
+    var ageBox = el("div", { class: "g-pick-age" }, [el("h2", { class: "g-h2", text: U.ageAsk }), el("p", { class: "g-muted", text: U.ageWhy }), ageRow,
+      el("h2", { class: "g-h2 g-level-h", text: U.levelAsk }), el("p", { class: "g-muted", text: U.levelWhy }), lvlRow]);
     m.appendChild(el("div", { class: "g-wrap g-pick" }, [
       el("h1", { class: "g-h1", text: U.pickTitle }),
-      hero, grid, ageBox,
+      hero, T.explorers.filter(playable).length < T.explorers.length ? el("p", { class: "g-soon-cap", text: U.moreSoon }) : null, grid, ageBox,
       el("div", { class: "g-sticky-go" }, [goBtn])
     ]));
     focusMain();
@@ -401,6 +465,7 @@
       el("div", {}, [
         el("h1", { class: "g-h1", text: U.title }),
         el("p", { class: "g-muted" }, [fmt(U.badges, { n: b, t: NSTOPS }) + " · " + fmt(U.stars, { n: starCount() })]),
+        el("p", { class: "g-cloudlv" }, [el("strong", { text: "☁️ " + fmt(U.cloudLevel, { n: cloudLevel() }) }), el("span", { text: " · " + cloudLine() })]),
         el("div", { class: "g-meter", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": NSTOPS, "aria-valuenow": b }, [el("i", { style: "width:" + (b / NSTOPS * 100) + "%" })])
       ])
     ]);
@@ -428,8 +493,13 @@
       path.style.setProperty("--b2", (TOP + ROWH * 1.5 + 10) + "px");
       path.style.marginTop = -Math.round(height * 0.07) + "px";
     } else {
-      for (var i = 0; i <= BOSS; i++) pts.push({ x: i === 0 || i === BOSS ? 50 : XPOS[(i - 1) % 4], y: TOP + i * ROW });
-      height = TOP + (NSTOPS + 1) * ROW + 120;
+      // Vor der ersten Station jeder Zone Platz für das Zonen-Schild lassen (sonst liegt es unter den Kreisen)
+      var ZGAP = 78, zoff = 0;
+      for (var i = 0; i <= BOSS; i++) {
+        if (i >= 1 && i <= NSTOPS && (i === 1 || LV[i - 1].zone !== LV[i - 2].zone)) zoff += ZGAP;
+        pts.push({ x: i === 0 || i === BOSS ? 50 : XPOS[(i - 1) % 4], y: TOP + i * ROW + zoff });
+      }
+      height = TOP + (NSTOPS + 1) * ROW + zoff + 120;
     }
     path.style.height = height + "px";
     var svgNS = "http://www.w3.org/2000/svg";
@@ -450,7 +520,7 @@
     LV.forEach(function (l, i) { if (zoneStart[l.zone] === undefined) zoneStart[l.zone] = i + 1; });
     Object.keys(zoneStart).forEach(function (z) {
       var n = zoneStart[z];
-      path.appendChild(el("div", { class: "g-zone z" + z, style: "top:" + (wide ? TOP + z * ROW - 98 : pts[n].y - ROW / 2) + "px", text: U.zones[z] }));
+      path.appendChild(el("div", { class: "g-zone z" + z, style: "top:" + (wide ? TOP + z * ROW - 98 : pts[n].y - 103) + "px", text: U.zones[z] }));
     });
     // Start
     path.appendChild(el("div", { class: "g-node g-node-start", style: "left:" + pts[0].x + "%;top:" + pts[0].y + "px" }, [el("span", { text: "🚩" })]));
@@ -468,7 +538,7 @@
           else if (canRun) go("#run-" + n);
           else toast(fmt(U.locked, { n: n - 1 }));
         } }, [
-        el("span", { class: "g-node-face" }, [avatar(h.img, h.cloud ? "is-cloud" : "", "")]),
+        el("span", { class: "g-node-face" }, [(function (im) { im.loading = "eager"; return im; })(avatar(h.img, h.cloud ? "is-cloud" : "", ""))]),
         el("span", { class: "g-node-num", text: String(n) }),
         reached ? null : el("span", { class: "g-node-lock", "aria-hidden": "true", text: canRun ? "🏃" : "🔒" }),
         el("span", { class: "g-node-label" }, [el("span", { text: l.icon + " " + l.title }), won(n) ? starsRow(S.stars[n], "g-stars-sm") : null])
@@ -490,7 +560,7 @@
     // Du bist hier
     var here = Math.min(S.reached, BOSS);
     var you = el("div", { class: "g-you", style: "left:" + pts[here].x + "%;top:" + pts[here].y + "px", "aria-hidden": "true" }, [avatar(ex.img, "", ""), el("span", { text: U.youAreHere })]);
-    if (pts[here].x > 60) you.classList.add("is-flip");
+    if (pts[here].x > (wide ? 60 : 50)) you.classList.add("is-flip");
     path.appendChild(you);
 
     m.appendChild(el("div", { class: "g-wrap g-wrap-map" }, [head, path]));
@@ -500,6 +570,8 @@
       if (target && S.reached > 1 && !wide) { var r = target.getBoundingClientRect(); window.scrollTo(0, Math.max(0, r.top + window.scrollY - window.innerHeight * 0.45)); }
     });
     focusMain();
+    // Beim ersten Besuch der Karte: kurz die Knöpfe oben erklären
+    if (!S.tour && !openSheet) setTimeout(function () { if (location.hash === "#map" && !openSheet) tour(); }, 700);
   }
 
   var toastT = null;
@@ -533,12 +605,29 @@
       ]),
       board, fb
     ]));
+    // Rückmeldung als Hinweis unten im Bild (auch sichtbar, wenn man weiter unten tippt); verschwindet nach kurzer Zeit
+    var fbTimer = null;
+    function fbShow(cls, txt) { fb.className = "g-fb " + cls; fb.textContent = txt; clearTimeout(fbTimer); fbTimer = setTimeout(function () { if (fb.className === "g-fb " + cls) { fb.className = "g-fb"; fb.textContent = ""; } }, Math.min(7000, 2400 + txt.length * 45)); }
+    fb.addEventListener("click", function () { clearTimeout(fbTimer); fb.className = "g-fb"; fb.textContent = ""; });
     var feedback = {
-      ok: function (msg) { fb.className = "g-fb is-ok"; fb.textContent = "✓ " + (msg || rightWord()); sfx.right(); },
-      bad: function (msg) { fb.className = "g-fb is-bad"; fb.textContent = "💡 " + (msg || U.tryAgain); sfx.wrong(); },
+      ok: function (msg) { fbShow("is-ok", "✓ " + (msg || rightWord())); sfx.right(); },
+      bad: function (msg) { fbShow("is-bad", "💡 " + (msg || U.tryAgain)); sfx.wrong(); },
       info: function (msg) { fb.className = "g-fb"; fb.textContent = msg || ""; },
       clear: function () { fb.className = "g-fb"; fb.textContent = ""; }
     };
+    // Kleines Telefon: Einleitung kurz zeigen (4 Zeilen) mit „Read more“, damit das Spiel gleich im Bild ist
+    (function () {
+      var bub = m.querySelector(".g-bubble"), p = bub && bub.querySelector("p:last-of-type");
+      if (!p || !window.matchMedia || !window.matchMedia("(max-width:600px)").matches) return;
+      p.classList.add("is-clamp");
+      requestAnimationFrame(function () {
+        if (p.scrollHeight <= p.clientHeight + 4) { p.classList.remove("is-clamp"); return; }
+        var more = el("button", { class: "g-more", type: "button", "aria-expanded": "false", text: U.readMore + " ▾", onclick: function () {
+          var open = p.classList.toggle("is-clamp"); more.textContent = (open ? U.readMore + " ▾" : U.readLess + " ▴"); more.setAttribute("aria-expanded", open ? "false" : "true");
+        } });
+        p.parentNode.insertBefore(more, p.nextSibling);
+      });
+    })();
     autoRead(stopRead);
     var eng = ENGINES[l.type];
     eng(board, l, feedback, function (mistakes) {
@@ -550,7 +639,8 @@
   }
 
   function starsFor(l, m) {
-    var lenient = l.type === "pop" ? 1 : 0;
+    // Für 7 und 8 zählt ein Ausrutscher noch nicht
+    var lenient = (l.type === "pop" ? 1 : 0) + (young() ? 1 : 0);
     if (m <= lenient) return 3;
     if (m <= 2 + lenient) return 2;
     return 1;
@@ -560,6 +650,7 @@
     var l = LV[n - 1];
     var st = starsFor(l, mistakes);
     var firstWin = !won(n);
+    var lvBefore = cloudLevel();
     S.stars[n] = Math.max(S.stars[n] || 0, st);
     save();
     if (firstWin) count("game-stop-" + n);
@@ -577,6 +668,7 @@
       el("div", { class: "g-badge", "aria-hidden": "true" }, [el("span", { text: l.icon })]),
       starsRow(st, "g-stars-big"),
       el("p", { class: "g-win-line", text: U.starsLine[st] }),
+      cloudLevel() > lvBefore ? el("p", { class: "g-grew" }, [cloudOrb("g-orb-grew"), el("span", { text: fmt(U.cloudGrew, { n: cloudLevel() }) })]) : null,
       el("div", { class: "g-learned" }, [learnRead = readBtn(U.cloudLearns + " " + learnedOf(l), "learned-" + n, "g-read-corner"), el("strong", { text: U.cloudLearns }), el("p", { text: learnedOf(l) })]),
       el("div", { class: "g-actions" }, [
         nextBtn,
@@ -638,14 +730,26 @@
       ]);
       btn._c = c; return btn;
     });
-    board.appendChild(el("p", { class: "g-how", text: U.sortHow }));
+    var chat = l.skin === "chat";
+    board.appendChild(el("p", { class: "g-how", text: chat ? U.chatHow : U.sortHow }));
     board.appendChild(prog); board.appendChild(card);
     board.appendChild(el("div", { class: "g-bins" }, bins));
     swipe(card, function (dir) { pick(dir < 0 ? 0 : 1, bins[dir < 0 ? 0 : 1]); });
     function show() {
       prog.textContent = fmt(U.progress, { n: i + 1, t: items.length });
-      card.className = "g-card g-sort-card is-in";
+      card.className = "g-card g-sort-card is-in" + (chat ? " is-chat" : "");
       card.innerHTML = "";
+      if (chat) {
+        // Gleiche Spielregel, aber als echtes Chatfenster: Darf diese Nachricht an die KI?
+        card.appendChild(el("div", { class: "g-chat" }, [
+          el("p", { class: "g-chat-top", text: "🤖 AI chatbot" }),
+          el("p", { class: "g-chat-bot", text: U.chatBot }),
+          el("p", { class: "g-chat-you", text: U.chatYou }),
+          el("p", { class: "g-chat-me" }, [el("span", { text: items[i].msg || items[i].t })]),
+          el("span", { class: "g-card-t g-chat-what", text: items[i].e + " " + items[i].t })
+        ]));
+        return;
+      }
       card.appendChild(el("span", { class: "g-emoji", "aria-hidden": "true", text: items[i].e }));
       card.appendChild(el("span", { class: "g-card-t", text: items[i].t }));
     }
@@ -657,7 +761,9 @@
         btn.classList.add("is-hit"); setTimeout(function () { btn.classList.remove("is-hit"); }, 400);
         setTimeout(function () { busy = false; i++; if (i < items.length) show(); else done(mistakes); }, reduceMotion ? 250 : 520);
       } else {
-        mistakes++; fb.bad(); shake(card); shake(btn);
+        mistakes++; if (items[i].why) { fb.clear(); sfx.wrong(); } else fb.bad(); shake(card); shake(btn);
+        // Begründung in der Karte (nicht im Hinweis unten, der sonst die Kästen verdeckt)
+        if (items[i].why && !card.querySelector(".g-card-why")) card.appendChild(el("p", { class: "g-card-why", role: "status", text: "💡 " + items[i].why }));
       }
     }
     show();
@@ -702,18 +808,25 @@
     var pool = el("div", { class: "g-pool" });
     board.appendChild(el("p", { class: "g-how", text: U.orderHow }));
     board.appendChild(track); board.appendChild(pool);
+    var wrongHere = 0;
+    function markNext() { Array.prototype.forEach.call(track.children, function (li, i) { li.classList.toggle("is-next", i === next); }); }
+    markNext();
     shuffle(l.steps.map(function (s, k) { return k; })).forEach(function (k) {
       var s = l.steps[k];
-      var b = el("button", { class: "g-tile", type: "button", onclick: function () {
+      var b = el("button", { class: "g-tile", type: "button", "data-k": String(k), onclick: function () {
         if (k === next) {
           var slot = track.children[next];
-          slot.classList.add("is-on");
+          slot.classList.add("is-on"); wrongHere = 0;
           slot.querySelector(".g-slot-t").innerHTML = "";
           slot.querySelector(".g-slot-t").appendChild(el("strong", { text: s.e + " " + s.t }));
           slot.querySelector(".g-slot-t").appendChild(el("small", { text: s.d }));
-          b.remove(); next++; fb.ok();
+          b.remove(); next++; markNext(); fb.ok();
           if (next === l.steps.length) setTimeout(function () { done(mistakes); }, 700);
-        } else { mistakes++; fb.bad(); shake(b); }
+        } else {
+          mistakes++; wrongHere++; shake(b);
+          fb.bad(fmt(U.orderWrong, { n: (U.ordinals || [])[next] || String(next + 1) }));
+          if (wrongHere >= 2) { var right = pool.querySelector('[data-k="' + next + '"]'); if (right) { right.classList.add("is-hint"); setTimeout(function () { right.classList.remove("is-hint"); }, 1800); } }
+        }
       } }, [el("span", { class: "g-emoji-s", "aria-hidden": "true", text: s.e }), el("span", { class: "g-tile-t" }, [el("strong", { text: s.t }), el("small", { text: s.d })])]);
       pool.appendChild(b);
     });
@@ -982,7 +1095,7 @@
         el("span", { class: "g-emoji-s", "aria-hidden": "true", text: it.e }), el("span", { class: "g-pop-t", text: it.t })
       ]);
       field.appendChild(b);
-      var o = { b: b, it: it, x: x, y: H + 4, size: size, v: (H + size) / ((reduceMotion ? 9 : 6.4) - Math.min(1.6, spawned * 0.08)), wob: Math.random() * 6, dead: false };
+      var o = { b: b, it: it, x: x, y: H + 4, size: size, v: (H + size) / (((reduceMotion ? 9 : 6.4) - Math.min(1.6, spawned * 0.08)) * [1.3, 1, 0.82][LEVELS.indexOf(level())]), wob: Math.random() * 6, dead: false };
       live.push(o);
     }
     function hit(o) {
@@ -1019,7 +1132,7 @@
     var prog = el("p", { class: "g-prog" });
     var box = el("div", { class: chat ? "g-chat" : "g-card g-tf" });
     var btnRow = el("div", { class: "g-tf-btns" });
-    var nextBtn = el("button", { class: "g-btn g-btn-big", type: "button", text: "→", "aria-label": U.nextQ, onclick: adv });
+    var nextBtn = el("button", { class: "g-btn g-btn-big", type: "button", text: U.goOn + " →", "aria-label": U.nextQ, onclick: adv });
     if (chat) board.appendChild(el("p", { class: "g-how", text: U.checkHow }));
     board.appendChild(prog); board.appendChild(box); board.appendChild(btnRow);
     var yes = el("button", { class: "g-btn g-btn-big g-btn-green", type: "button", text: chat ? "✓ " + U.checkOk : "👍 " + U.tfTrue, onclick: function () { answer(true); } });
@@ -1044,8 +1157,10 @@
     function answer(v) {
       var it = l.items[i];
       yes.disabled = no.disabled = true;
-      if (v === it.a) fb.ok(rightWord() + " " + it.why);
-      else { mistakes++; fb.bad(it.why); shake(box); }
+      var good = v === it.a;
+      if (good) fb.ok(); else { mistakes++; fb.bad(U.notQuite || U.tryAgain); shake(box); }
+      // Erklärung bleibt in der Karte stehen, bis „Weiter“ getippt wird
+      box.appendChild(el("p", { class: "g-why " + (good ? "is-ok" : "is-bad") }, [el("strong", { text: (good ? "✓ " + rightWord() : "💡 " + (U.notQuite || "Not quite!")) + " " }), it.why]));
       box.classList.add(it.a ? "is-true" : "is-false");
       setTimeout(function () { box.classList.remove("is-true", "is-false"); }, 50);
       btnRow.innerHTML = ""; btnRow.appendChild(nextBtn); nextBtn.focus();
@@ -1071,12 +1186,70 @@
   var runner = null;
   function stopRunner() { if (runner) { runner.stop(); runner = null; } }
 
+  // Lauf noch einmal (z. B. um verpasste Wörter zu fangen)
+  var replayTo = null;
+  function replayRun(n) {
+    replayTo = n;
+    if (openSheet) openSheet.onClose = null;
+    closeSheet();
+    if (location.hash === "#run-" + n) route(); else go("#run-" + n);
+  }
+  // Expertenkarten zum Aufklappen: kurz (Name, Ort, Beruf), ausführlich nach Tippen; Kinderfassung für 7 und 8
+  function expertList(list, withHead) {
+    var wrap = el("div", { class: "g-xps" }, [
+      withHead ? el("p", { class: "g-check-k", text: "🧑‍🔬 " + U.xpsTitle }) : null,
+      el("p", { class: "g-muted g-xps-hint", text: U.xpsHint })
+    ]);
+    list.forEach(function (mt) {
+      var pages = mt.pages || [[{ h: "", t: mt.text || "" }]];
+      var jt = ((pages[0][0] || {}).t || ""), je = jt.search(/[.!?]\s/), job = je >= 0 ? jt.slice(0, je + 1) : jt;
+      var secs = young() && mt.kid ? [{ h: "", t: mt.kid }] : [].concat.apply([], pages);
+      var said = mt.hi + " " + secs.map(function (x) { return (x.h ? x.h + ". " : "") + x.t; }).join(" ");
+      var rb = readBtn(said, "meet-" + slug(mt.name) + (young() && mt.kid ? "-kid" : "-all"), "g-read-corner");
+      var d = el("details", { class: "g-xp" }, [
+        el("summary", {}, [el("img", { src: mt.img, alt: "", width: 64, height: 64 }), el("span", {}, [el("strong", { text: mt.name }), el("small", {}, [el("span", { text: "📍 " + mt.s }), el("span", { class: "g-xp-job", text: " · " + job })])])]),
+        el("div", { class: "g-xp-body" }, [rb, el("p", { class: "g-meet-hi", text: mt.e + " " + mt.hi })].concat(secs.map(function (x) { return el("div", { class: "g-meet-sec" }, [x.h ? el("strong", { text: x.h }) : null, el("p", { text: x.t })]); })))
+      ]);
+      wrap.appendChild(d);
+    });
+    return wrap;
+  }
+  function secretsBox() {
+    var keys = []; for (var i = 5; i <= NSTOPS; i++) keys.push(i); keys.push("boss");
+    var got = S.secrets || {}, have = keys.filter(function (k) { return got[k]; }).length;
+    return el("div", { class: "g-secrets" }, [
+      el("p", { class: "g-check-k", text: "🔐 " + U.secretsTitle + " (" + have + "/" + keys.length + ")" }),
+      have ? el("div", { class: "g-secret-chips" }, keys.map(function (k) { return got[k] ? el("b", { text: got[k] }) : el("i", { "aria-hidden": "true", text: "?" }); })) : el("p", { class: "g-muted", text: U.secretsNone })
+    ]);
+  }
+  function tour() {
+    var ex = explorer();
+    var row = function (ic, t) { return el("div", { class: "g-tour-row" }, [ic, el("p", { text: t })]); };
+    var chip = function (t) { return el("span", { class: "g-chip g-tour-ic", "aria-hidden": "true", text: t }); };
+    var body = el("div", { class: "g-tour" }, [
+      row(chip("🏅 " + badgeCount() + "/" + NSTOPS), U.tourBadges),
+      row(chip("🪙 " + S.words.length), U.tourWords),
+      VOICE.ok ? row(el("span", { class: "g-iconbtn g-tour-ic", "aria-hidden": "true", text: "🗣️" }), U.tourRead) : null,
+      row(el("span", { class: "g-iconbtn g-tour-ic", "aria-hidden": "true", text: S.sound ? "🔊" : "🔇" }), U.tourSound),
+      row(el("span", { class: "g-iconbtn g-tour-ic", "aria-hidden": "true" }, [ex ? avatar(ex.img, "g-av-xs") : el("span", { text: "☰" })]), U.tourMenu),
+      el("div", { class: "g-actions" }, [el("button", { class: "g-btn g-btn-big", type: "button", text: U.tourOk, onclick: closeSheet })])
+    ]);
+    S.tour = true; save();
+    sheet(U.tourTitle, body);
+  }
+  function expertsSheet() {
+    var all = []; LV.forEach(function (l) { (l.meet || []).forEach(function (m) { all.push({ m: m, ch: l.ch }); }); });
+    var met = all.filter(function (x) { return (S.metP && S.metP[x.m.name]) || (S.met && S.met[x.ch]); }).map(function (x) { return x.m; });
+    sheet(U.xpsTitle + " (" + met.length + "/" + all.length + ")", met.length ? expertList(met, false) : el("p", { class: "g-muted", text: U.xpsNone }));
+  }
+
   function renderRun(to) {
     if (!S.explorer) return go("#pick");
     var isBoss = to === BOSS;
     var allowed = isBoss ? badgeCount() === NSTOPS : (to === S.reached + 1 && (to === 1 || won(to - 1)));
-    if (S.reached >= to) return go(isBoss ? "#boss" : "#stop-" + to);
-    if (!allowed) return go("#map");
+    var replay = S.reached >= to && replayTo === to;
+    if (S.reached >= to && !replay) return go(isBoss ? "#boss" : "#stop-" + to);
+    if (!allowed && !replay) return go("#map");
     var m = screen("is-run", true);
     var l = isBoss ? null : LV[to - 1];
     var goal = isBoss ? { name: U.bossTitle, img: T.professors[8].img } : stopHost(l);
@@ -1084,7 +1257,11 @@
     var zone = isBoss ? 2 : l.zone;
     var meets = (!isBoss && l.meet) ? l.meet : [];
     var secret = ((isBoss ? T.bossSecret : l.secret) || "AI").toUpperCase();
-    var bitSeq = secret.split("").map(function (ch) { return ("00000000" + ch.charCodeAt(0).toString(2)).slice(-8); }).join("");
+    // Bits erst, wenn Station 4 (0 und 1) gelernt ist; vorher nur Wortmünzen
+    var bitsOn = isBoss || to >= 5;
+    var bitSeq = bitsOn ? secret.split("").map(function (ch) { return ("00000000" + ch.charCodeAt(0).toString(2)).slice(-8); }).join("") : "";
+    var metNow = [];
+    var dropOn = !isBoss && !young() && level() !== "easy" && words.length > 0;
     var ex = explorer();
 
     var title = isBoss ? U.runTitleBoss : fmt(U.runTitle, { n: to });
@@ -1092,7 +1269,7 @@
       el("div", { class: "g-run-prog" }, [el("i", { class: "g-run-fill" }), avatar(ex.img, "g-run-me", ""), avatar(goal.img, "g-run-goal" + (goal.cloud ? " is-cloud" : ""), "")]),
       el("div", { class: "g-run-stats" }, [
         el("div", { class: "g-run-slots", "aria-label": fmt(U.runWords, { n: 0, t: words.length }) }, words.map(function (w) { return el("span", { class: "g-wslot", "data-w": w.w }, [el("i", { "aria-hidden": "true", text: "🪙" }), el("span", { text: w.w })]); })),
-        el("div", { class: "g-bytebox", "aria-label": U.runBitsHow }, [
+        !bitsOn ? null : el("div", { class: "g-bytebox", "aria-label": U.runBitsHow }, [
           el("span", { class: "g-byte-l", text: U.runByteLabel }),
           el("span", { class: "g-byte" }, [0, 1, 2, 3, 4, 5, 6, 7].map(function () { return el("i", { text: "" }); })),
           el("span", { class: "g-secret", "aria-label": U.runSecretLabel }, secret.split("").map(function () { return el("b", { text: "?" }); }))
@@ -1102,15 +1279,18 @@
     var overlay = el("div", { class: "g-run-over" });
     var introRead = null;
     function intro() {
-      overlay.innerHTML = "";
+      overlay.innerHTML = ""; overlay.classList.add("is-intro");
       overlay.appendChild(el("div", { class: "g-intro" }, [
         el("div", { class: "g-intro-pics" }, [avatar(ex.img, "g-intro-me", ""), el("span", { class: "g-intro-vs", "aria-hidden": "true", text: "→" }), avatar(goal.img, "g-intro-goal" + (goal.cloud ? " is-cloud" : ""), "")]),
-        el("p", { class: "g-intro-kicker" }, [isBoss ? U.bossTitle : fmt(U.stop, { n: to }) + " · " + l.title, introRead = readBtn(fmt(isBoss ? U.runWaitingBoss : U.runWaiting, { name: goal.name }) + " " + (meets.length ? U.meetHint + " " : "") + (words.length ? U.runFind + " " + words.map(function (w) { return w.w; }).join(", ") + ". " : "") + U.runHow, (isBoss ? "run-boss" : "run-" + to), "g-read-inline")]),
+        el("a", { class: "g-intro-back", href: "#map", text: "← " + U.mapBack }),
+        el("p", { class: "g-intro-kicker" }, [(isBoss ? U.bossTitle : fmt(U.stop, { n: to }) + " · " + l.title) + "  ·  " + ["🐢", "🏃", "⚡"][LEVELS.indexOf(level())] + " " + U.levels[LEVELS.indexOf(level())], introRead = readBtn(fmt(isBoss ? U.runWaitingBoss : U.runWaiting, { name: goal.name }) + " " + (meets.length ? U.meetHint + " " : "") + (bitsOn ? (to === 5 ? U.runBitsNew : young() ? U.runBitsKid : U.runBitsHow) + " " : "") + (words.length ? U.runFind + " " + words.map(function (w) { return w.w; }).join(", ") + ". " : "") + (young() ? U.runHowKid : U.runHow), (isBoss ? "run-boss" : "run-" + to) + (bitsOn ? "" : "-nobits") + (young() ? "-kid" : ""), "g-read-inline")]),
         el("h2", { class: "g-intro-title", text: fmt(isBoss ? U.runWaitingBoss : U.runWaiting, { name: goal.name }) }),
         meets.length ? el("p", { class: "g-intro-meet", text: "🧑‍🔬 " + U.meetHint }) : null,
-        el("p", { class: "g-intro-bits" }, [el("span", { class: "g-intro-bitchip", "aria-hidden": "true", text: "01" }), U.runBitsHow]),
+        bitsOn ? el("p", { class: "g-intro-bits" + (to === 5 ? " is-new" : "") }, [el("span", { class: "g-intro-bitchip", "aria-hidden": "true", text: "01" }), to === 5 ? U.runBitsNew : young() ? U.runBitsKid : U.runBitsHow]) : null,
         words.length ? el("div", { class: "g-intro-find" }, [el("span", { text: U.runFind }), el("div", {}, words.map(function (w) { return el("b", { text: "🪙 " + w.w }); }))]) : null,
-        el("p", { class: "g-intro-how", text: U.runHow }),
+        el("p", { class: "g-intro-how", text: young() ? U.runHowKid : U.runHow }),
+        U.trapsIntro && U.trapsIntro[zone] ? el("p", { class: "g-intro-foe" }, [el("canvas", { class: "g-foe-ic", width: 96, height: 96, "aria-hidden": "true" }), el("span", { text: U.trapsIntro[zone] })]) : null,
+        dropOn ? el("p", { class: "g-intro-drop", text: "⚠️ " + U.runDropHint }) : null,
         el("p", { class: "g-run-keys", text: U.runHowKeys }),
         el("button", { class: "g-btn g-btn-big", type: "button", text: "▶ " + U.runGo, onclick: countdown })
       ]));
@@ -1120,7 +1300,7 @@
       VOICE.stop();
       audio();
       var seq = ["3", "2", "1", U.runGoShort || "GO!"], i = 0;
-      overlay.innerHTML = ""; overlay.classList.add("is-count");
+      overlay.innerHTML = ""; overlay.classList.remove("is-intro"); overlay.classList.add("is-count");
       var num = el("div", { class: "g-count", "aria-live": "assertive" });
       overlay.appendChild(num);
       (function tick() {
@@ -1139,38 +1319,16 @@
       hud, stage,
       el("div", { class: "g-run-controls" }, [jumpBtn])
     ]));
-    var R = makeRunner({ canvas: canvas, stage: stage, to: to, zone: zone, words: words, ex: ex, goal: goal, meets: meets, bitSeq: bitSeq, secret: secret,
+    var R = makeRunner({ canvas: canvas, stage: stage, to: to, zone: zone, lvl: LEVELS.indexOf(level()), prog: (to - 1) / NSTOPS, words: words, ex: ex, goal: goal, meets: meets, bitSeq: bitSeq, secret: secret, dropOnBonk: dropOn,
+      onWordLost: function (w, n) {
+        hud.querySelectorAll(".g-wslot").forEach(function (sl) { if (sl.getAttribute("data-w") === w.w) sl.classList.remove("is-got"); });
+        hud.querySelector(".g-run-slots").setAttribute("aria-label", fmt(U.runWords, { n: n, t: words.length }));
+      },
       onMeet: function (mt) {
+        // Kurz Hallo sagen, ohne den Lauf anzuhalten; die Karte kommt nach der Ankunft
         tone(660, 0.12, "sine", 0, 0.1); tone(880, 0.18, "sine", 0.1, 0.1);
-        var pages = mt.pages || [[{ h: "", t: mt.text }]], pg = 0, resumed = false;
-        var body = el("div", { class: "g-meet" });
-        function go2() { if (resumed) return; resumed = true; R.resume(true); }
-        function paint() {
-          body.innerHTML = "";
-          var last = pg === pages.length - 1;
-          var btn = el("button", { class: "g-btn g-btn-big", type: "button", text: last ? "▶ " + U.meetGo : U.meetNext + " →", onclick: function () {
-            sfx.tap();
-            if (last) { closeSheet(); } else { pg++; paint(); body.parentNode && body.parentNode.scrollTo && body.parentNode.scrollTo(0, 0); }
-          } });
-          body.appendChild(el("div", { class: "g-meet-head" }, [
-            el("img", { class: "g-meet-pic", src: mt.img, alt: "", width: 120, height: 120 }),
-            el("div", {}, [el("p", { class: "g-meet-k", text: U.meetKicker + " · " + (pg + 1) + "/" + pages.length }), el("p", { class: "g-meet-s", text: "📍 " + mt.s })])
-          ]));
-          if (pg === 0 && mt.hi) body.appendChild(el("p", { class: "g-meet-hi" }, [el("span", { "aria-hidden": "true", text: mt.e + " " }), mt.hi]));
-          var said = (pg === 0 && mt.hi ? mt.hi + " " : "") + pages[pg].map(function (sec) { return (sec.h ? sec.h + ". " : "") + sec.t; }).join(" ");
-          var mr = readBtn(said, "meet-" + slug(mt.name) + "-" + (pg + 1), "g-read-corner");
-          if (mr) body.firstChild.appendChild(mr);
-          body.appendChild(el("div", { class: "g-meet-secs" }, pages[pg].map(function (sec) { return el("div", { class: "g-meet-sec" }, [sec.h ? el("strong", { text: sec.h }) : null, el("p", { text: sec.t })]); })));
-          autoRead(mr);
-          body.appendChild(el("div", { class: "g-meet-act" }, [
-            pg > 0 ? el("button", { class: "g-btn", type: "button", text: "←", "aria-label": U.back, onclick: function () { pg--; paint(); } }) : null,
-            btn
-          ]));
-          setTimeout(function () { try { btn.focus({ preventScroll: true }); } catch (e) {} }, 50);
-        }
-        paint();
-        var card = sheet(mt.name, body, go2);
-        card.classList.add("is-meet");
+        metNow.push(mt); S.metP = S.metP || {}; S.metP[mt.name] = true; save();
+        if (S.readAloud && mt.hi) VOICE.play(mt.hi, "meet-hi-" + slug(mt.name));
       }, goalLabel: (isBoss ? U.runGoalBoss : fmt(U.stop, { n: to })).toUpperCase(),
       onWord: function (w, n) {
         sfx.coin();
@@ -1199,10 +1357,13 @@
         got.forEach(function (w) { if (S.words.indexOf(w.w) < 0) { S.words.push(w.w); newOnes.push(w); } });
         S.reached = Math.max(S.reached, to);
         if (meets.length) { S.met = S.met || {}; S.met[l.ch] = true; }
+        // Ganz entschlüsselte Geheimwörter sammeln
+        if (bitsOn && Math.floor(R._bits() / 8) >= secret.length) { S.secrets = S.secrets || {}; S.secrets[isBoss ? "boss" : to] = secret; }
         save();
         sfx.win();
         // Erst jetzt, im Stillstand, die Bedeutungen lesen
         var gotNames = got.map(function (w) { return w.w; });
+        var missed = words.some(function (w) { return S.words.indexOf(w.w) < 0; });
         var cards = el("div", { class: "g-wcards" }, words.map(function (w) {
           var has = gotNames.indexOf(w.w) >= 0;
           return el("div", { class: "g-wcard" + (has ? " is-got" : "") }, [
@@ -1225,6 +1386,15 @@
           });
           check = el("div", { class: "g-check" }, [el("p", { class: "g-check-k", text: "🔎 " + U.runWordCheck }), el("p", { class: "g-check-q", text: "“" + target.d + "”" }), el("p", { class: "g-check-ask", text: U.runWhichWord }), opts, cfb]);
         }
+        function trapsBox() {
+          var tr = R._traps ? R._traps() : null; if (!tr || !tr.seen) return null;
+          return el("div", { class: "g-trapsbox" }, [
+            el("p", { class: "g-check-k", text: "🪤 " + U.trapsTitle }),
+            el("p", { class: "g-traps-score", text: tr.fell.length ? fmt(U.trapsScore, { n: tr.spotted, t: tr.seen }) : U.trapsAll }),
+            tr.fell.length ? el("p", { class: "g-muted", text: U.trapsFell }) : null,
+            tr.fell.length ? el("ul", { class: "g-traps-list" }, tr.fell.map(function (k) { var x = U.traps[k] || {}; return el("li", {}, [el("strong", { text: x.name }), el("span", { text: " " + x.lesson })]); })) : null
+          ]);
+        }
         function secretBox() {
           var nb = Math.min(secret.length, Math.floor(R._bits() / 8));
           var letters = secret.split("").map(function (ch, i) {
@@ -1241,9 +1411,12 @@
         }
         var card = sheet(isBoss ? U.runArrivedBoss : fmt(U.runArrived, { n: to }), el("div", { class: "g-win" }, [
           el("div", { class: "g-arrive" }, [avatar(ex.img, "g-av-lg", ex.name), el("span", { class: "g-arrive-heart", "aria-hidden": "true", text: "🤝" }), avatar(goal.img, "g-av-lg" + (goal.cloud ? " is-cloud" : ""), goal.name)]),
-          secretBox(),
+          trapsBox(),
+          bitsOn ? secretBox() : null,
+          metNow.length ? expertList(metNow, true) : null,
           words.length ? el("p", { class: "g-win-line", text: U.runNewWords }) : null,
           words.length ? cards : null,
+          missed ? el("div", { class: "g-again" }, [el("p", { text: U.runAgainHint }), el("button", { class: "g-btn", type: "button", text: "↺ " + U.runAgain, onclick: function () { replayRun(to); } })]) : null,
           check,
           el("div", { class: "g-actions" }, [
             el("button", { class: "g-btn g-btn-big", type: "button", text: isBoss ? U.runMeetBoss : fmt(U.runMeet, { name: goal.name }), onclick: function () { closeSheet(); go(isBoss ? "#boss" : "#stop-" + to); } }),
@@ -1256,6 +1429,7 @@
       }
     });
     runner = R;
+    overlay.querySelectorAll(".g-foe-ic").forEach(function (cv) { R.foeIcon(cv); });
     function doJump(e) { if (e) e.preventDefault(); if (overlay.hidden) R.jump(); }
     jumpBtn.addEventListener("pointerdown", doJump);
     jumpBtn.addEventListener("click", function (e) { if (e.detail === 0) R.jump(); }); // Tastatur (Enter)
@@ -1293,7 +1467,9 @@
     var H = 300, GROUND = 246, W = 600, scale = 1, dpr = 1, off = 0, VH = 300;
     var rng = mulberry(o.to * 7919 + 13);
     var SC = SCENES[Math.min(2, o.zone)];
-    var speed = 250 + o.zone * 28;
+    // Schwierigkeit: gewählte Stufe (0 leicht, 1 normal, 2 schwer) plus Fortschritt über die Stationen (0 … 1)
+    var LVL = o.lvl == null ? 1 : o.lvl, PROG = Math.max(0, Math.min(1, o.prog || 0));
+    var speed = 228 + LVL * 22 + PROG * 72;
     var MEETS = (o.meets || []).map(function (m) { return { m: m, x: 0, met: false }; });
     var L = 3400 + o.zone * 700 + MEETS.length * 420;
     MEETS.forEach(function (mm, i) { mm.x = Math.round(520 + (L - 1100) * (i + 0.5) / MEETS.length); });
@@ -1301,6 +1477,7 @@
     var px = 0, py = GROUND, vy = 0, onGround = true, jumps = 0, inv = 0, slow = 0, t = 0, spin = 0, squash = 0, airT = 0, camY = 0, K = 1.2;
     var running = false, done = false, paused = false, raf = 0, last = 0, finishT = 0, shake = 0, dustT = 0;
     var obs = [], plats = [], coins = [], bits = [], bitN = 0, got = [], bonkN = 0, parts = [], floats = [], banner = null;
+    var pops = [], trapsSeen = 0, trapsSpotted = 0, fell = [];
     var head = new Image(); head.src = o.ex.img;
     var spr = null;
     if (o.ex.sprite) { spr = {}; Object.keys(o.ex.sprite.frames).forEach(function (k) { var im = new Image(); im.src = o.ex.sprite.base + k + o.ex.sprite.ext; im.onload = function () { if (!running) draw(); }; spr[k] = { img: im, h: o.ex.sprite.frames[k].h, ax: o.ex.sprite.frames[k].ax }; }); }
@@ -1324,7 +1501,14 @@
     (function build() {
       var x = 560, wi = 0, nw = o.words.length;
       var coinAt = o.words.map(function (w, k) { return L * (k + 1) / (nw + 1); });
-      var gapMin = 270 - o.zone * 25, gapVar = 150 - o.zone * 20;
+      var gapMin = 292 - LVL * 26 - PROG * 70, gapVar = 160 - LVL * 22 - PROG * 40;
+      var pObs = 0.64 + LVL * 0.08 + PROG * 0.2;                       // Anteil Abschnitte mit Hindernis
+      var pDouble = Math.max(0, -0.05 + LVL * 0.15 + PROG * 0.3);       // zweiter Käfer direkt dahinter
+      var pTall = Math.max(0, (PROG - 0.45) * 0.6 + LVL * 0.12);        // hohe Kiste
+      var pPlatBug = Math.max(0, LVL * 0.18 + PROG * 0.5 - 0.15);       // Käfer unter einer Plattform
+      var pMove = LVL >= 2 ? Math.max(0, PROG * 0.9 - 0.2) : (LVL === 1 ? Math.max(0, PROG - 0.75) : 0);  // laufende Käfer
+      var TZ = (T.ui.trapZones || [["believe"]])[o.zone || 0] || ["believe"];
+      function bug(x, h) { var mv = rng() < pMove ? 1.4 + rng() * 0.8 : 0; var tp = TZ[Math.floor(rng() * TZ.length)], tx = ((T.ui.traps || {})[tp] || {}).texts; return { x: x, x0: x, w: 40, h: Math.max(38, h || 38), kind: "bug", tp: tp, txt: tx ? tx[Math.floor(rng() * tx.length)] : "", ph: rng() * 6, mv: mv }; }
       while (x < L - 380) {
         var near = MEETS.filter(function (mm) { return x > mm.x - 300 && x < mm.x + 220; })[0];
         if (near) { x = near.x + 240; continue; }
@@ -1332,25 +1516,25 @@
           var pw = 200 + rng() * 70, py0 = 112 - (o.zone >= 1 ? rng() * 8 : 0);
           plats.push({ x: x, w: pw, y: py0 });
           coins.push({ x: x + pw / 2, y: py0 - 40, w: o.words[wi], got: false });
-          if (o.zone >= 1 && rng() < 0.7) obs.push({ x: x + pw / 2 - 18, w: 36, h: 36, kind: "bug", ph: rng() * 6 });
+          if (rng() < pPlatBug) obs.push(bug(x + pw / 2 - 18, 36));
           wi++; x += pw + gapMin + rng() * gapVar;
-        } else if (rng() < 0.7) {
-          var tall = o.zone >= 2 && rng() < 0.4;
-          obs.push({ x: x, w: tall ? 44 : 38, h: tall ? 58 : 32 + rng() * 10, kind: tall ? "box" : "bug", ph: rng() * 6 });
-          for (var bb = 0; bb < 3; bb++) bits.push({ x: x - 30 + bb * 40, y: GROUND - 112 - Math.sin(bb / 2 * Math.PI) * 34, v: rng() < 0.5 ? 0 : 1, got: false });
-          if (o.zone >= 1 && rng() < 0.4) { x += 140 + rng() * 40; obs.push({ x: x, w: 36, h: 34, kind: "bug", ph: rng() * 6 }); }
+        } else if (rng() < pObs) {
+          var tall = rng() < pTall;
+          if (tall) obs.push({ x: x, w: 44, h: 58, kind: "box", ph: rng() * 6 }); else { var bg = bug(x, 32 + rng() * 10); bg.w = 38; obs.push(bg); }
+          if (o.bitSeq) for (var bb = 0; bb < 3; bb++) bits.push({ x: x - 30 + bb * 40, y: GROUND - 112 - Math.sin(bb / 2 * Math.PI) * 34, v: rng() < 0.5 ? 0 : 1, got: false });
+          if (rng() < pDouble) { x += 140 + rng() * 40; obs.push(bug(x)); }
           x += gapMin + rng() * gapVar;
         } else {
           var pw2 = 150 + rng() * 110, py2 = 114 - rng() * 10;
           plats.push({ x: x, w: pw2, y: py2 });
-          for (var k = 0; k < 4; k++) bits.push({ x: x + 20 + k * (pw2 - 40) / 3, y: py2 - 26, v: k % 2, got: false });
-          if (o.zone >= 2 && rng() < 0.5) obs.push({ x: x + pw2 / 2 - 18, w: 36, h: 34, kind: "bug", ph: rng() * 6 });
+          if (o.bitSeq) for (var k = 0; k < 4; k++) bits.push({ x: x + 20 + k * (pw2 - 40) / 3, y: py2 - 26, v: k % 2, got: false });
+          if (rng() < pPlatBug * 0.8) obs.push(bug(x + pw2 / 2 - 18));
           x += pw2 + gapMin + rng() * gapVar;
         }
       }
       while (wi < nw) { coins.push({ x: L - 260 + wi * 70, y: GROUND - 60, w: o.words[wi], got: false }); wi++; }
       // Genug Bits für das Geheimwort: Bodenspur in freien Lücken auffüllen
-      var need = Math.round((o.bitSeq || "").length * 1.9) + 12;
+      var need = o.bitSeq ? Math.round(o.bitSeq.length * 1.9) + 12 : 0;
       var free = function (xx) { return !obs.some(function (b) { return xx > b.x - 70 && xx < b.x + b.w + 70; }) && !bits.some(function (b) { return Math.abs(b.x - xx) < 34; }) && !MEETS.some(function (mm) { return Math.abs(mm.x - xx) < 120; }); };
       for (var gx = 600; bits.length < need && gx < L - 300; gx += 48) { if (free(gx)) bits.push({ x: gx, y: GROUND - 34, v: 0, got: false }); }
       for (var gx2 = 624; bits.length < need && gx2 < L - 300; gx2 += 48) { if (free(gx2)) bits.push({ x: gx2, y: GROUND - 34, v: 0, got: false }); }
@@ -1394,7 +1578,7 @@
     function pause() { paused = true; running = false; cancelAnimationFrame(raf); o.onPause(true); }
     function resume(quiet) { paused = false; start(quiet); }
 
-    var PW = 38, PH = 84;
+    var PW = 38, PH = 84, dizzy = 0;
     function loop(now) {
       if (!running) return;
       var dt = Math.min(0.033, (now - last) / 1000); last = now; t += dt;
@@ -1420,13 +1604,24 @@
       if (onGround && !wasGround) { squash = 0.22; spin = 0; puff(px, py, 7, "rgba(255,255,255,.85)", 70, 3); }
       airT = onGround ? 0 : airT + dt;
       if (onGround && !done) { dustT -= dt; if (dustT <= 0) { dustT = 0.14; parts.push({ x: px - 10, y: py - 2, vx: -40 - Math.random() * 30, vy: -20 - Math.random() * 20, life: 0.45, max: 0.45, col: "rgba(255,255,255,.55)", s: 2.5 + Math.random() * 2, g: 0 }); } }
+      obs.forEach(function (b) { if (b.mv) b.x = b.x0 + Math.sin(t * b.mv + b.ph) * 30; });
       if (inv <= 0 && !done) {
         obs.forEach(function (b) {
           var bx = b.x + 5, bw = b.w - 10, top = GROUND - b.h + 6;
           if (px + PW / 2 - 6 > bx && px - PW / 2 + 6 < bx + bw && py > top && py - PH < GROUND) {
             inv = 1.3; slow = 0.6; vy = -420; onGround = false; bonkN++; shake = reduceMotion ? 0 : 1;
             puff(b.x + b.w / 2, GROUND - b.h / 2, 12, "rgba(255,107,107,.95)", 120, 3);
-            say(T.ui.runOops || "Oops!", 1.2); o.onBonk();
+            // Sanfte Folge (Normal/Hard, ab 9): die letzte Wortmünze fällt und springt nach vorn, man kann sie wieder fangen
+            if (o.dropOnBonk && got.length && px < L - 520) {
+              var lost = got.pop();
+              coins.push({ x: px + 330, y: GROUND - 60, w: lost, got: false });
+              if (o.onWordLost) o.onWordLost(lost, got.length);
+            }
+            // Das Kind fällt auf die Falle herein: kurz schwindlig, die Wolke sagt, worauf man achten muss
+            var tr = (T.ui.traps || {})[b.tp] || {};
+            say(tr.say || T.ui.runOops || "Oops!", 2.2); b.hit = true; dizzy = 1.4;
+            if (b.tp && fell.indexOf(b.tp) < 0) fell.push(b.tp);
+            o.onBonk();
           }
         });
       }
@@ -1455,11 +1650,15 @@
       buddy.hop = Math.max(0, buddy.hop - dt * 3);
       parts.forEach(function (p) { p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; });
       if (banner) { banner.t += dt; if (banner.t > 2.2) banner = null; }
+      if (dizzy > 0) dizzy -= dt;
+      // Falle übersprungen = erkannt
+      obs.forEach(function (b) { if (b.kind !== "bug" || b.done) return; if (px - PW / 2 > b.x + b.w) { b.done = true; trapsSeen++; if (!b.hit) { trapsSpotted++; pops.push({ x: b.x + b.w / 2, y: GROUND - b.h - 26, t: 0, text: T.ui.spotted || "Spotted!" }); } } });
+      pops.forEach(function (q) { q.t += dt; }); pops = pops.filter(function (q) { return q.t < 1.1; });
       parts = parts.filter(function (p) { return p.life > 0; });
       o.onProgress(Math.min(1, px / L));
       for (var mi = 0; mi < MEETS.length; mi++) {
         var mm = MEETS[mi];
-        if (!mm.met && px >= mm.x - 46) { mm.met = true; say(mm.m.name + "!", 1.6); running = false; cancelAnimationFrame(raf); draw(); o.onMeet(mm.m); return; }
+        if (!mm.met && px >= mm.x - 46) { mm.met = true; var hello = String(mm.m.hi || "").split("!")[0]; say((hello && hello.length < 14 ? hello : mm.m.name) + "!", 1.8); banner = { text: mm.m.name, t: 0, icon: "🎓" }; puff(mm.x, GROUND - 90, 10, "rgba(255,230,109,1)", 120, 3, 0); o.onMeet(mm.m); }
       }
       if (!done && px >= L) {
         done = true; finishT = t; say(T.ui.runYay || "Yay!", 2);
@@ -1682,28 +1881,98 @@
         for (var r = 0; r < Math.floor(b.h / 17); r++) ctx.fillText(["01", "10", "11"][r % 3], x + b.w / 2, top + 11 + r * 17);
         return;
       }
-      // Glitch-Käfer
-      var bob = Math.abs(Math.sin(t * 9 + b.ph)) * 3, y = GROUND - b.h - bob, cxm = x + b.w / 2;
-      glow(cxm, y + b.h / 2, b.h * 1.1, "255,107,107", 0.35);
-      ctx.strokeStyle = "#5A1414"; ctx.lineWidth = 2.5; ctx.lineCap = "round";
-      for (var l = 0; l < 3; l++) { var lx = x + 8 + l * (b.w - 16) / 2, sw = Math.sin(t * 14 + l * 2 + b.ph) * 4; ctx.beginPath(); ctx.moveTo(lx, y + b.h - 6); ctx.lineTo(lx + sw, GROUND - 1); ctx.stroke(); }
-      var g = ctx.createRadialGradient(cxm - 6, y + 6, 2, cxm, y + b.h / 2, b.w * 0.75);
-      g.addColorStop(0, "#FFC2BE"); g.addColorStop(0.45, "#FF6B6B"); g.addColorStop(1, "#C93A3A");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cxm, y + b.h / 2, b.w / 2, b.h / 2, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = "#5A1414"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.ellipse(cxm - 7, y + 7, 6, 3, -0.5, 0, 7); ctx.fill();
-      // Fühler mit leuchtenden Spitzen
-      ctx.strokeStyle = "#5A1414"; ctx.lineWidth = 2;
-      [-1, 1].forEach(function (s) { var ax = cxm + s * 8, ay = y - 9 + Math.sin(t * 6 + s) * 2; ctx.beginPath(); ctx.moveTo(cxm + s * 4, y + 3); ctx.quadraticCurveTo(cxm + s * 10, y - 2, ax, ay); ctx.stroke(); glow(ax, ay, 8, "255,230,109", 0.9); ctx.fillStyle = "#FFE66D"; ctx.beginPath(); ctx.arc(ax, ay, 2.5, 0, 7); ctx.fill(); });
-      // Augen (blinzeln)
-      var blink = Math.sin(t * 1.7 + b.ph * 3) > 0.96 ? 0.15 : 1;
-      [-1, 1].forEach(function (s) {
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(cxm + s * 7, y + b.h * 0.42, 5.5, 6.5 * blink, 0, 0, 7); ctx.fill();
-        if (blink > 0.5) { ctx.fillStyle = "#15171A"; ctx.beginPath(); ctx.arc(cxm + s * 7 - 1.5, y + b.h * 0.45, 2.8, 0, 7); ctx.fill(); }
+      // Fallen aus dem Guide (was einem Kind ohne KI-Wissen passieren kann)
+      var bob = b.mv ? Math.abs(Math.sin(t * 9 + b.ph)) * 3 : Math.abs(Math.sin(t * 3 + b.ph)) * 2, y = GROUND - b.h - bob, cxm = x + b.w / 2, cym = y + b.h / 2;
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      // Bild etwas größer als die Trefferfläche (gut lesbar, und knapp daneben zählt nicht)
+      ctx.save(); ctx.translate(cxm, GROUND); ctx.scale(1.38, 1.38); ctx.translate(-cxm, -GROUND);
+      var INK = "#15171A";
+      function label(txt, yy, size, col) { ctx.fillStyle = col || INK; ctx.font = "900 " + size + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, cxm, yy); }
+      function fitLabel(txt, yy, maxW, size, col) { var fs = size; ctx.font = "900 " + fs + "px Inter, system-ui, sans-serif"; while (fs > 7 && ctx.measureText(txt).width > maxW) { fs -= 0.5; ctx.font = "900 " + fs + "px Inter, system-ui, sans-serif"; } label(txt, yy, fs, col); }
+      glow(cxm, cym, b.h * 0.9, "255,107,107", 0.22);
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      var tp = b.tp || "believe";
+      if (tp === "believe" || tp === "fakefact") {
+        if (tp === "believe") {
+          // Chatbot-Blase, die sich etwas ausdenkt
+          var bw = b.w + 22, bh = b.h - 10, bx = cxm - bw / 2;
+          ctx.fillStyle = "#FFFFFF"; rr(bx, y, bw, bh, 9); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cxm - 4, y + bh - 1); ctx.lineTo(cxm - 8, GROUND - 1); ctx.lineTo(cxm + 6, y + bh - 1); ctx.closePath(); ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.stroke(); ctx.fillRect(cxm - 3, y + bh - 3, 8, 4);
+          label("🤖", y + 9, 10); fitLabel(b.txt || "Penguins fly!", y + bh * 0.66, bw - 8, 10);
+        } else {
+          // Zeitungsmeldung, die nicht stimmt
+          var nw = b.w + 16, nh = b.h, nx = cxm - nw / 2, rot = Math.sin(b.ph) * 0.08;
+          ctx.save(); ctx.translate(cxm, cym); ctx.rotate(rot); ctx.translate(-cxm, -cym);
+          ctx.fillStyle = "#F7F3E8"; ctx.fillRect(nx, y, nw, nh); ctx.strokeRect(nx, y, nw, nh);
+          ctx.fillStyle = "#FF6B6B"; ctx.fillRect(nx, y, nw, 10); ctx.strokeRect(nx, y, nw, 10);
+          label("NEWS", y + 5.5, 7.5, "#FFFFFF"); fitLabel(b.txt || "Sharks fly!", y + 21, nw - 6, 9.5);
+          ctx.fillStyle = "rgba(21,23,26,.35)"; ctx.fillRect(nx + 5, y + 29, nw - 10, 2); ctx.fillRect(nx + 5, y + 33, nw - 16, 2);
+          ctx.restore();
+        }
+      } else if (tp === "friend") {
+        // Herz-Blase „Best friend!“
+        var hs = b.h * 0.62;
+        ctx.fillStyle = "#FF8FA3";
+        ctx.beginPath(); ctx.moveTo(cxm, y + b.h - 2);
+        ctx.bezierCurveTo(cxm - hs * 1.25, y + b.h * 0.55, cxm - hs * 0.9, y - 2, cxm, y + b.h * 0.28);
+        ctx.bezierCurveTo(cxm + hs * 0.9, y - 2, cxm + hs * 1.25, y + b.h * 0.55, cxm, y + b.h - 2);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        label("🤖", y + b.h * 0.36, 10); fitLabel("Friend!", y + b.h * 0.62, b.w - 4, 9.5, "#FFFFFF");
+      } else if (tp === "deepfake") {
+        // Video mit falscher Person
+        var vw = b.w + 12, vh = b.h - 6, vx = cxm - vw / 2;
+        ctx.fillStyle = "#2B3A40"; rr(vx, y, vw, vh, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFD3B6"; ctx.beginPath(); ctx.arc(cxm, y + vh * 0.42, 7, 0, 7); ctx.fill();
+        ctx.fillStyle = "#4ECDC4"; ctx.beginPath(); ctx.ellipse(cxm, y + vh - 2, 11, 7, 0, Math.PI, 0); ctx.fill();
+        if (Math.sin(t * 9 + b.ph) > 0.4) { ctx.fillStyle = "rgba(255,107,107,.75)"; ctx.fillRect(vx + 3, y + vh * 0.3, vw - 6, 3); }
+        ctx.fillStyle = "#FF6B6B"; ctx.beginPath(); ctx.arc(vx + 7, y + 7, 3, 0, 7); ctx.fill(); label("FAKE?", y + vh + 7, 8);
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(cxm - 6, y + vh); ctx.lineTo(cxm + 6, y + vh); ctx.lineTo(cxm, GROUND - 1); ctx.closePath();
+      } else if (tp === "voice") {
+        // Klingelndes Handy „Tell me a secret!“
+        var pw2 = 22, ph2 = b.h - 2, px2 = cxm - pw2 / 2, wig = Math.sin(t * 30) * (Math.sin(t * 2 + b.ph) > 0 ? 1.5 : 0);
+        ctx.save(); ctx.translate(wig, 0);
+        ctx.fillStyle = "#3B3F5C"; rr(px2, y, pw2, ph2, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#4ECDC4"; ctx.fillRect(px2 + 3, y + 4, pw2 - 6, ph2 - 12);
+        label("📞", y + ph2 * 0.45, 10);
+        ctx.restore();
+        ctx.strokeStyle = "#FF6B6B"; ctx.lineWidth = 2;
+        [1, 2].forEach(function (k) { ctx.beginPath(); ctx.arc(cxm, y + ph2 * 0.4, 12 + k * 5, -0.6, 0.6); ctx.stroke(); ctx.beginPath(); ctx.arc(cxm, y + ph2 * 0.4, 12 + k * 5, Math.PI - 0.6, Math.PI + 0.6); ctx.stroke(); });
+      } else if (tp === "prize") {
+        // Gewinnschild „WIN!“ auf einem Pfosten
+        ctx.fillStyle = "#8A6200"; ctx.fillRect(cxm - 2, y + 20, 4, GROUND - y - 20);
+        ctx.save(); ctx.translate(cxm, y + 11); ctx.rotate(Math.sin(t * 4 + b.ph) * 0.08);
+        ctx.fillStyle = "#FFE66D"; rr(-b.w / 2 - 6, -11, b.w + 12, 22, 5); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = INK; ctx.font = "900 10px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🎁 WIN!", 0, 0.5);
+        ctx.restore();
+      } else {
+        // Großer COPY-Knopf über Hausaufgaben
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(cxm - 14, y + 10, 28, b.h - 10); ctx.strokeRect(cxm - 14, y + 10, 28, b.h - 10);
+        ctx.fillStyle = "rgba(21,23,26,.35)"; for (var ln = 0; ln < 3; ln++) ctx.fillRect(cxm - 10, y + 24 + ln * 5, 20, 2);
+        var pr = Math.sin(t * 5 + b.ph) > 0.7 ? 2 : 0;
+        ctx.fillStyle = "#FF6B6B"; rr(cxm - b.w / 2 - 2, y - 2 + pr, b.w + 4, 15, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+        label("COPY", y + 5.5 + pr, 9, "#FFFFFF");
+      }
+      ctx.restore();
+      ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+    }
+    // Schwindlig nach einer Falle: Sternchen kreisen über dem Kopf
+    function drawDizzy(cx) {
+      if (dizzy <= 0) return;
+      var hx = px - cx, hy = py - PH * K - 8;
+      ctx.globalAlpha = Math.min(1, dizzy * 2);
+      for (var i = 0; i < 3; i++) { var a = t * 7 + i * 2.1, sx2 = hx + Math.cos(a) * 16, sy2 = hy + Math.sin(a) * 5;
+        ctx.fillStyle = "#FFE66D"; ctx.strokeStyle = "#15171A"; ctx.lineWidth = 1.5; ctx.font = "900 13px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.strokeText("★", sx2, sy2); ctx.fillText("★", sx2, sy2); }
+      ctx.globalAlpha = 1;
+    }
+    // „Spotted!“ über übersprungenen Fallen
+    function drawPops(cx) {
+      pops.forEach(function (q) {
+        var a = q.t < 0.15 ? q.t / 0.15 : Math.max(0, 1 - (q.t - 0.6) / 0.5), yy = q.y - q.t * 26;
+        ctx.globalAlpha = Math.min(1, a); ctx.font = "900 14px Inter, system-ui, sans-serif"; var tw = ctx.measureText("✓ " + q.text).width + 16;
+        ctx.fillStyle = "#4ECDC4"; ctx.strokeStyle = "#15171A"; ctx.lineWidth = 2; rr(q.x - cx - tw / 2, yy - 11, tw, 22, 11); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#15171A"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✓ " + q.text, q.x - cx, yy + 0.5);
+        ctx.globalAlpha = 1;
       });
-      // Pixel-Störung
-      if (Math.sin(t * 7 + b.ph) > 0.6) { ctx.fillStyle = "rgba(255,107,107,.8)"; ctx.fillRect(x - 6, y + 6 + Math.random() * b.h * 0.6, 4, 4); ctx.fillRect(x + b.w + 2, y + Math.random() * b.h * 0.6, 3, 3); }
-      ctx.lineCap = "butt";
     }
     function drawGoal(cx) {
       var gx = L - cx; if (gx < -140 || gx > W + 140) return;
@@ -1946,6 +2215,8 @@
       drawBuddy(cx);
       drawKid(cx);
       drawParts(cx);
+      drawDizzy(cx);
+      drawPops(cx);
       drawFront(cx);
       vignette();
       drawBanner();
@@ -1956,7 +2227,17 @@
       document.removeEventListener("keydown", key);
       if (ro) ro.disconnect(); else window.removeEventListener("resize", resize);
     }
-    return { _bits: function () { return bitN; }, start: start, jump: jump, resume: resume, stop: stop, _state: function () { return { px: px, py: py, L: L, done: done, got: got.length, coins: coins.map(function (k) { return { x: k.x, y: k.y, got: k.got }; }), obs: obs.map(function (b) { return { x: b.x, w: b.w, h: b.h }; }), plats: plats, bits: bitN, bonks: bonkN, onGround: onGround, buddyTop: Math.max(buddyMinY() - 10, buddy.y) - buddyH() / 2 + off + camY }; } };
+    // Kleines Bild des Gegners für das Lauf-Intro (gleiche Zeichnung wie im Lauf)
+    function foeIcon(cv) {
+      var oc = ctx, og = GROUND, ow = W;
+      try {
+        ctx = cv.getContext("2d"); var k = cv.width / 96; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, 96, 96);
+        GROUND = 84; W = 96; var tz = (T.ui.trapZones || [["believe"]])[o.zone || 0] || ["believe"], tp0 = tz[0], tx0 = ((T.ui.traps || {})[tp0] || {}).texts;
+        drawObstacle({ x: 28, w: 40, h: 40, kind: "bug", tp: tp0, txt: tx0 ? tx0[0] : "", ph: 0, mv: 0 }, 0);
+      } catch (e) {}
+      ctx = oc; GROUND = og; W = ow;
+    }
+    return { foeIcon: foeIcon, _traps: function () { return { seen: trapsSeen, spotted: trapsSpotted, fell: fell.slice() }; }, _bits: function () { return bitN; }, start: start, jump: jump, resume: resume, stop: stop, _state: function () { return { px: px, py: py, L: L, done: done, got: got.length, coins: coins.map(function (k) { return { x: k.x, y: k.y, got: k.got }; }), obs: obs.map(function (b) { return { x: b.x, w: b.w, h: b.h }; }), plats: plats, bits: bitN, bonks: bonkN, onGround: onGround, buddyTop: Math.max(buddyMinY() - 10, buddy.y) - buddyH() / 2 + off + camY }; } };
   }
 
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -1967,7 +2248,7 @@
     var m = screen("is-boss", true);
     var wrap = el("div", { class: "g-wrap" });
     m.appendChild(wrap);
-    var age = null;
+    var age = null, ageH = null, ageChange = null;
     var startBtn = el("button", { class: "g-btn g-btn-big", type: "button", disabled: true, text: U.bossStart, onclick: function () { begin(); } });
     var note = el("p", { class: "g-muted", "aria-live": "polite" });
     var ages = el("div", { class: "g-ages", role: "radiogroup", "aria-label": U.ageAsk });
@@ -1986,14 +2267,18 @@
       el("div", { class: "g-boss-row", "aria-hidden": "true" }, T.professors.map(function (p) { return avatar(p.img, "g-av-ring", ""); })),
       el("h1", { class: "g-h1", text: "🏛️ " + U.bossTitle }),
       el("p", { text: U.bossIntro }),
-      el("h2", { class: "g-h2", text: U.ageAsk }),
+      ageH = el("h2", { class: "g-h2", text: U.ageAsk }),
       ages, note,
+      el("p", { class: "g-hint-info", text: hintCount() ? fmt(U.hintInfo, { w: S.words.length, n: hintCount() }) : U.hintNone }),
+      // Alter schon auf dem Auswahlbildschirm gewählt: nicht noch einmal fragen, nur „Alter ändern“ anbieten
+      S.age ? (ageChange = el("button", { class: "g-more g-age-change", type: "button", text: U.changeAge || "Change age", onclick: function () { ageH.hidden = false; ages.hidden = false; ageChange.hidden = true; var on = ages.querySelector(".is-on") || ages.querySelector("button"); if (on) on.focus(); } })) : null,
       el("div", { class: "g-actions" }, [startBtn])
     ]));
+    if (S.age) { ageH.hidden = true; ages.hidden = true; }
     focusMain();
 
     function begin() {
-      var qs = tier().questions, i = 0, score = 0;
+      var qs = tier().questions, i = 0, score = 0, hintsLeft = hintCount();
       var profs = shuffle(T.professors);
       wrap.innerHTML = "";
       var prog = el("p", { class: "g-prog" });
@@ -2013,6 +2298,7 @@
         q.options.forEach(function (o, k) {
           var b = el("button", { class: "g-opt", type: "button", text: o, onclick: function () {
             opts.querySelectorAll("button").forEach(function (x, kk) { x.disabled = true; if (kk === q.correct) x.classList.add("is-right"); });
+            var hr = box.querySelector(".g-hint-row"); if (hr) hr.remove();
             if (k === q.correct) { score++; fb.className = "g-fb is-ok"; fb.textContent = "✓ " + rightWord(); sfx.right(); }
             else { b.classList.add("is-wrong"); fb.className = "g-fb is-bad"; fb.textContent = "💡 " + fmt(U.bossRight, { a: q.options[q.correct] }); sfx.wrong(); }
             box.appendChild(el("div", { class: "g-actions" }, [el("button", { class: "g-btn g-btn-big", type: "button", text: i + 1 < qs.length ? "→" : "🏁", "aria-label": U.nextQ, onclick: function () { i++; if (i < qs.length) show(); else end(); } })]));
@@ -2021,6 +2307,16 @@
           opts.appendChild(b);
         });
         box.appendChild(opts);
+        // Hinweis: eine falsche Antwort verschwindet (verdient mit Wortmünzen)
+        if (hintsLeft > 0) {
+          var hb = el("button", { class: "g-btn g-hint", type: "button", text: "💡 " + fmt(U.hintBtn, { n: hintsLeft }), onclick: function () {
+            var wrong = []; opts.querySelectorAll("button").forEach(function (x, kk) { if (kk !== q.correct && !x.disabled) wrong.push(x); });
+            if (!wrong.length) return;
+            var w = wrong[Math.floor(Math.random() * wrong.length)]; w.disabled = true; w.classList.add("is-gone");
+            hintsLeft--; hb.remove(); sfx.tap();
+          } });
+          box.appendChild(el("div", { class: "g-hint-row" }, [hb]));
+        }
       }
       function end() {
         var st = score === qs.length ? 3 : score >= Math.ceil(qs.length * 0.7) ? 2 : 1;
@@ -2049,8 +2345,10 @@
       el("div", { class: "g-title-gang", "aria-hidden": "true" }, T.explorers.map(function (x) { return avatar(x.img, "g-av-ring", ""); })),
       el("div", { class: "g-actions" }, [
         el("button", { class: "g-btn g-btn-big", type: "button", text: "🏅 " + U.certMake, onclick: certSheet }),
-        el("button", { class: "g-btn", type: "button", text: "🗺️ " + U.endMap, onclick: function () { go("#map"); } })
+        el("button", { class: "g-btn", type: "button", text: "🗺️ " + U.backToMap, onclick: function () { go("#map"); } })
       ]),
+      el("p", { class: "g-cloudlv g-cloudlv-end" }, [el("strong", { text: "☁️ " + fmt(U.cloudLevel, { n: cloudLevel() }) }), el("span", { text: " · " + cloudLine() })]),
+      secretsBox(),
       el("h2", { class: "g-h2", text: U.yourBadges }),
       badges
     ]));

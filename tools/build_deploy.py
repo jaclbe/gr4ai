@@ -26,6 +26,8 @@ ZIP = os.path.join(ROOT, "gr4ai-deploy.zip")
 TOP_FILES = ["_redirects", "_headers", "favicon.ico"]
 TOP_DIRS = ["assets", "data"]
 SKIP = {".DS_Store", "Thumbs.db"}
+# iCloud-Konfliktkopien („teachers 2.html“, „game 2.js“) nie mit hochladen (09.12.2026)
+ICLOUD_COPY = re.compile(r" \d+(\.[^./]+)?$")
 
 def md5(path):
     h = hashlib.md5()
@@ -37,7 +39,7 @@ def bump_versions():
     # alle gemeinsamen Dateien, die eine Seite mit ?v= einbindet (Guide, Über-, Lehrer-, Folien-, Kartenseiten)
     found = set()
     for name in os.listdir(ROOT):
-        if name.endswith(".html"):
+        if name.endswith(".html") and not ICLOUD_COPY.search(name):
             found.update(re.findall(r'assets/([\w./-]+\.(?:css|js))\?v=', io.open(os.path.join(ROOT, name), encoding="utf-8").read()))
     for asset in sorted(found):
         path = os.path.join(ROOT, "assets", asset)
@@ -45,7 +47,7 @@ def bump_versions():
         v = md5(path)[:8]
         pat = re.compile(r'(assets/%s\?v=)[0-9a-zA-Z]+' % re.escape(asset))
         for name in os.listdir(ROOT):
-            if not name.endswith(".html"): continue
+            if not name.endswith(".html") or ICLOUD_COPY.search(name): continue
             p = os.path.join(ROOT, name)
             s = io.open(p, encoding="utf-8").read()
             new = pat.sub(r"\g<1>" + v, s)
@@ -57,13 +59,14 @@ def wanted():
     files = []
     for name in sorted(os.listdir(ROOT)):
         p = os.path.join(ROOT, name)
+        if ICLOUD_COPY.search(name): continue
         if os.path.isfile(p) and (name.endswith(".html") or name in TOP_FILES):
             files.append(name)
     for d in TOP_DIRS:
         for base, dirs, names in os.walk(os.path.join(ROOT, d)):
             dirs[:] = [x for x in dirs if not x.startswith(".")]
             for n in names:
-                if n in SKIP or n.startswith("."): continue
+                if n in SKIP or n.startswith(".") or ICLOUD_COPY.search(n): continue
                 files.append(os.path.relpath(os.path.join(base, n), ROOT))
     # Buch (PDF): nur die fertigen Bücher, ohne Prototyp und Zwischendateien (book/build/)
     book = os.path.join(ROOT, "book")
@@ -77,7 +80,7 @@ def check_css_urls():
     bad = []
     for base, dirs, names in os.walk(os.path.join(ROOT, "assets")):
         for n in names:
-            if not n.endswith(".css"): continue
+            if not n.endswith(".css") or ICLOUD_COPY.search(n): continue
             p = os.path.join(base, n); s = io.open(p, encoding="utf-8").read()
             for u in re.findall(r'url\(\s*["\']?([^"\')]+)["\']?\s*\)', s):
                 if u.startswith(("data:", "http:", "https:", "#", "/")): continue
