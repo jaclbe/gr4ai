@@ -37,3 +37,7 @@ book/build/
 
 # Buch (PDF): fertige Bücher werden mit tools/build_pdf.py aus den Guide-Seiten gebaut
 book/*.pdf
+
+# Python-Cache (ändert sich bei jedem Build)
+__pycache__/
+*.pyc
