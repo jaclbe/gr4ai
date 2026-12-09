@@ -1508,7 +1508,7 @@
       var pPlatBug = Math.max(0, LVL * 0.18 + PROG * 0.5 - 0.15);       // Käfer unter einer Plattform
       var pMove = LVL >= 2 ? Math.max(0, PROG * 0.9 - 0.2) : (LVL === 1 ? Math.max(0, PROG - 0.75) : 0);  // laufende Käfer
       var TZ = (T.ui.trapZones || [["believe"]])[o.zone || 0] || ["believe"];
-      function bug(x, h) { var mv = rng() < pMove ? 1.4 + rng() * 0.8 : 0; var tp = TZ[Math.floor(rng() * TZ.length)], tx = ((T.ui.traps || {})[tp] || {}).texts; return { x: x, x0: x, w: 40, h: Math.max(38, h || 38), kind: "bug", tp: tp, txt: tx ? tx[Math.floor(rng() * tx.length)] : "", ph: rng() * 6, mv: mv }; }
+      function bug(x, h) { var mv = rng() < pMove ? 1.4 + rng() * 0.8 : 0; var tp = TZ[Math.floor(rng() * TZ.length)], tx = ((T.ui.traps || {})[tp] || {}).texts; return { x: x, x0: x, w: 40, h: Math.max(38, h || 38), kind: "bug", tp: tp, txt: tx ? tx[Math.floor(rng() * tx.length)] : (((T.ui.traps || {})[tp] || {}).line || ""), ph: rng() * 6, mv: mv }; }
       while (x < L - 380) {
         var near = MEETS.filter(function (mm) { return x > mm.x - 300 && x < mm.x + 220; })[0];
         if (near) { x = near.x + 240; continue; }
@@ -1894,18 +1894,22 @@
       var tp = b.tp || "believe";
       if (tp === "believe" || tp === "fakefact") {
         if (tp === "believe") {
-          // Chatbot-Blase, die sich etwas ausdenkt
-          var bw = b.w + 22, bh = b.h - 10, bx = cxm - bw / 2;
-          ctx.fillStyle = "#FFFFFF"; rr(bx, y, bw, bh, 9); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(cxm - 4, y + bh - 1); ctx.lineTo(cxm - 8, GROUND - 1); ctx.lineTo(cxm + 6, y + bh - 1); ctx.closePath(); ctx.fillStyle = "#FFFFFF"; ctx.fill(); ctx.stroke(); ctx.fillRect(cxm - 3, y + bh - 3, 8, 4);
-          label("🤖", y + 9, 10); fitLabel(b.txt || "Penguins fly!", y + bh * 0.66, bw - 8, 10);
+          // Kleiner Chatbot auf dem Boden; was er sich ausdenkt, steht groß in der Blase darüber
+          var rw = 26, rh = b.h - 12, rx = cxm - rw / 2, ry = y + 12;
+          ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cxm, ry); ctx.lineTo(cxm, ry - 8); ctx.stroke();
+          ctx.fillStyle = "#FF6B6B"; ctx.beginPath(); ctx.arc(cxm, ry - 9, 3, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#D9E4E3"; rr(rx, ry, rw, rh, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#2B3A40"; rr(rx + 4, ry + 4, rw - 8, rh * 0.45, 4); ctx.fill();
+          ctx.fillStyle = "#4ECDC4"; ctx.fillRect(cxm - 6, ry + 7, 4, 4); ctx.fillRect(cxm + 2, ry + 7, 4, 4);
+          ctx.fillStyle = INK; ctx.fillRect(cxm - 5, ry + rh * 0.62, 10, 2.5);
         } else {
           // Zeitungsmeldung, die nicht stimmt
           var nw = b.w + 16, nh = b.h, nx = cxm - nw / 2, rot = Math.sin(b.ph) * 0.08;
           ctx.save(); ctx.translate(cxm, cym); ctx.rotate(rot); ctx.translate(-cxm, -cym);
           ctx.fillStyle = "#F7F3E8"; ctx.fillRect(nx, y, nw, nh); ctx.strokeRect(nx, y, nw, nh);
           ctx.fillStyle = "#FF6B6B"; ctx.fillRect(nx, y, nw, 10); ctx.strokeRect(nx, y, nw, 10);
-          label("NEWS", y + 5.5, 7.5, "#FFFFFF"); fitLabel(b.txt || "Sharks fly!", y + 21, nw - 6, 9.5);
+          label("NEWS", y + 5.5, 7.5, "#FFFFFF");
+          ctx.fillStyle = "rgba(21,23,26,.6)"; ctx.fillRect(nx + 5, y + 15, nw - 10, 4); ctx.fillRect(nx + 5, y + 22, nw - 14, 4);
           ctx.fillStyle = "rgba(21,23,26,.35)"; ctx.fillRect(nx + 5, y + 29, nw - 10, 2); ctx.fillRect(nx + 5, y + 33, nw - 16, 2);
           ctx.restore();
         }
@@ -1917,7 +1921,7 @@
         ctx.bezierCurveTo(cxm - hs * 1.25, y + b.h * 0.55, cxm - hs * 0.9, y - 2, cxm, y + b.h * 0.28);
         ctx.bezierCurveTo(cxm + hs * 0.9, y - 2, cxm + hs * 1.25, y + b.h * 0.55, cxm, y + b.h - 2);
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        label("🤖", y + b.h * 0.36, 10); fitLabel("Friend!", y + b.h * 0.62, b.w - 4, 9.5, "#FFFFFF");
+        label("🤖", y + b.h * 0.42, 13);
       } else if (tp === "deepfake") {
         // Video mit falscher Person
         var vw = b.w + 12, vh = b.h - 6, vx = cxm - vw / 2;
@@ -1953,6 +1957,25 @@
         label("COPY", y + 5.5 + pr, 9, "#FFFFFF");
       }
       ctx.restore();
+      // Große, gut lesbare Sprechblase über der Falle (schwebt nur, Treffer zählt nur unten)
+      if (b.txt) {
+        var topY = GROUND - (GROUND - y) * 1.38, isNews = tp === "fakefact";
+        var fsz = 17, pad = 10, maxW = 210;
+        ctx.font = "800 " + fsz + "px Inter, system-ui, sans-serif";
+        var words = b.txt.split(" "), lines = [], cur = "";
+        words.forEach(function (wd) { var tst = cur ? cur + " " + wd : wd; if (ctx.measureText(tst).width > maxW && cur) { lines.push(cur); cur = wd; } else cur = tst; });
+        if (cur) lines.push(cur);
+        var lw = 0; lines.forEach(function (ln2) { lw = Math.max(lw, ctx.measureText(ln2).width); });
+        var head = isNews ? 16 : 0, bw2 = lw + pad * 2, bh2 = lines.length * (fsz + 4) + pad * 1.4 + head, bx2 = cxm - bw2 / 2, by2 = topY - 14 - bh2;
+        ctx.fillStyle = "#FFFFFF"; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        rr(bx2, by2, bw2, bh2, 10); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cxm - 7, by2 + bh2 - 1); ctx.lineTo(cxm, topY - 3); ctx.lineTo(cxm + 7, by2 + bh2 - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(cxm - 6, by2 + bh2 - 3, 12, 4);
+        if (isNews) { ctx.save(); rr(bx2, by2, bw2, bh2, 10); ctx.clip(); ctx.fillStyle = "#FF6B6B"; ctx.fillRect(bx2, by2, bw2, head); ctx.restore(); ctx.strokeStyle = INK; rr(bx2, by2, bw2, bh2, 10); ctx.stroke();
+          ctx.fillStyle = "#FFFFFF"; ctx.font = "900 11px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("NEWS", cxm, by2 + head / 2 + 1); }
+        ctx.fillStyle = INK; ctx.font = "800 " + fsz + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        lines.forEach(function (ln2, li) { ctx.fillText(ln2, cxm, by2 + head + pad * 0.7 + (fsz + 4) * li + (fsz + 4) / 2); });
+      }
       ctx.lineCap = "butt"; ctx.lineJoin = "miter";
     }
     // Schwindlig nach einer Falle: Sternchen kreisen über dem Kopf
@@ -2233,7 +2256,7 @@
       try {
         ctx = cv.getContext("2d"); var k = cv.width / 96; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, 96, 96);
         GROUND = 84; W = 96; var tz = (T.ui.trapZones || [["believe"]])[o.zone || 0] || ["believe"], tp0 = tz[0], tx0 = ((T.ui.traps || {})[tp0] || {}).texts;
-        drawObstacle({ x: 28, w: 40, h: 40, kind: "bug", tp: tp0, txt: tx0 ? tx0[0] : "", ph: 0, mv: 0 }, 0);
+        drawObstacle({ x: 28, w: 40, h: 40, kind: "bug", tp: tp0, txt: "", ph: 0, mv: 0 }, 0);
       } catch (e) {}
       ctx = oc; GROUND = og; W = ow;
     }
