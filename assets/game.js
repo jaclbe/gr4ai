@@ -1462,6 +1462,20 @@
       far: "#173A40", mid: "#112A30", midDark: "#0D2126", near: "#0B1A1F", ground: "#0B181C", groundTop: "#173238", edge: "#4ECDC4", win: "#4ECDC4", neon: ["#4ECDC4", "#FFE66D", "#FF6B6B"], haze: "78,205,196", dust: "120,240,230", stars: true }
   ];
 
+  // Sätze der Fallen: gemischter Stapel je Falle, über alle Läufe hinweg; erst wenn alle dran waren, wird neu gemischt
+  var TRAP_BAGS = {};
+  function trapLine(tp) {
+    var tr = (T.ui.traps || {})[tp] || {}, all = tr.texts || (tr.line ? [tr.line] : []);
+    if (!all.length) return "";
+    var bag = TRAP_BAGS[tp];
+    if (!bag || !bag.length) {
+      bag = all.slice();
+      for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = bag[i]; bag[i] = bag[j]; bag[j] = x; }
+      if (TRAP_BAGS["last-" + tp] && bag.length > 1 && bag[bag.length - 1] === TRAP_BAGS["last-" + tp]) { var y = bag[0]; bag[0] = bag[bag.length - 1]; bag[bag.length - 1] = y; }
+      TRAP_BAGS[tp] = bag;
+    }
+    var line = bag.pop(); TRAP_BAGS["last-" + tp] = line; return line;
+  }
   function makeRunner(o) {
     var c = o.canvas, ctx = c.getContext("2d");
     var H = 300, GROUND = 246, W = 600, scale = 1, dpr = 1, off = 0, VH = 300;
@@ -1508,7 +1522,7 @@
       var pPlatBug = Math.max(0, LVL * 0.18 + PROG * 0.5 - 0.15);       // Käfer unter einer Plattform
       var pMove = LVL >= 2 ? Math.max(0, PROG * 0.9 - 0.2) : (LVL === 1 ? Math.max(0, PROG - 0.75) : 0);  // laufende Käfer
       var TZ = (T.ui.trapZones || [["believe"]])[o.zone || 0] || ["believe"];
-      function bug(x, h) { var mv = rng() < pMove ? 1.4 + rng() * 0.8 : 0; var tp = TZ[Math.floor(rng() * TZ.length)], tx = ((T.ui.traps || {})[tp] || {}).texts; return { x: x, x0: x, w: 40, h: Math.max(38, h || 38), kind: "bug", tp: tp, txt: tx ? tx[Math.floor(rng() * tx.length)] : (((T.ui.traps || {})[tp] || {}).line || ""), ph: rng() * 6, mv: mv }; }
+      function bug(x, h) { var mv = rng() < pMove ? 1.4 + rng() * 0.8 : 0; var tp = TZ[Math.floor(rng() * TZ.length)], tx = ((T.ui.traps || {})[tp] || {}).texts; return { x: x, x0: x, w: 40, h: Math.max(38, h || 38), kind: "bug", tp: tp, txt: trapLine(tp), ph: rng() * 6, mv: mv }; }
       while (x < L - 380) {
         var near = MEETS.filter(function (mm) { return x > mm.x - 300 && x < mm.x + 220; })[0];
         if (near) { x = near.x + 240; continue; }
@@ -2260,7 +2274,7 @@
       } catch (e) {}
       ctx = oc; GROUND = og; W = ow;
     }
-    return { foeIcon: foeIcon, _traps: function () { return { seen: trapsSeen, spotted: trapsSpotted, fell: fell.slice() }; }, _bits: function () { return bitN; }, start: start, jump: jump, resume: resume, stop: stop, _state: function () { return { px: px, py: py, L: L, done: done, got: got.length, coins: coins.map(function (k) { return { x: k.x, y: k.y, got: k.got }; }), obs: obs.map(function (b) { return { x: b.x, w: b.w, h: b.h }; }), plats: plats, bits: bitN, bonks: bonkN, onGround: onGround, buddyTop: Math.max(buddyMinY() - 10, buddy.y) - buddyH() / 2 + off + camY }; } };
+    return { foeIcon: foeIcon, _traps: function () { return { seen: trapsSeen, spotted: trapsSpotted, fell: fell.slice(), lines: obs.filter(function (b) { return b.kind === "bug"; }).map(function (b) { return b.txt; }) }; }, _bits: function () { return bitN; }, start: start, jump: jump, resume: resume, stop: stop, _state: function () { return { px: px, py: py, L: L, done: done, got: got.length, coins: coins.map(function (k) { return { x: k.x, y: k.y, got: k.got }; }), obs: obs.map(function (b) { return { x: b.x, w: b.w, h: b.h }; }), plats: plats, bits: bitN, bonks: bonkN, onGround: onGround, buddyTop: Math.max(buddyMinY() - 10, buddy.y) - buddyH() / 2 + off + camY }; } };
   }
 
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
